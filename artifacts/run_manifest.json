@@ -1,0 +1,128 @@
+{
+  "versao_manifesto": 3,
+  "fase": "0",
+  "status": "concluido",
+  "projeto": "ficamais",
+  "versao_projeto": "0.2.0",
+  "commit_base": "a5692d7",
+  "mensagem_commit_base": "feat: scaffold inicial do FicaMais v0.2",
+  "branch": "main",
+  "ambiente": {
+    "sistema_operacional": "Windows",
+    "shell": "Git Bash",
+    "python": "3.15.3",
+    "ambiente_virtual": ".venv",
+    "python_suportado": ">=3.11",
+    "ci_python_futuro": ["3.11", "3.13"],
+    "licenca_codigo": "MIT",
+    "licenca_dados": "CC BY-NC-SA 4.0"
+  },
+  "fonte_dados": {
+    "origem": "Brazilian E-Commerce Public Dataset by Olist",
+    "plataforma": "Kaggle (olistbr/brazilian-ecommerce)",
+    "metodo_download": "kagglehub.dataset_download executado localmente pelo Pedro",
+    "data_obtencao": "2026-12-25",
+    "uso_planejado": "portfolio nao comercial com atribuicao",
+    "versao_dataset": "nao_identificada_nao_provada_pelo_cache_kagglehub",
+    "nota": "kagglehub nao adicionado como dependencia do projeto; usado apenas para download local"
+  },
+  "arquivos_data_raw": [
+    {
+      "nome": "olist_orders_dataset.csv",
+      "tamanho_bytes": 17654914,
+      "linhas": 99441,
+      "sha256": "8df58ef3d2d7e9944010f7beecd9b75367f5588ec6e3c91cec19ae3345ef9ecf"
+    },
+    {
+      "nome": "olist_customers_dataset.csv",
+      "tamanho_bytes": 9033957,
+      "linhas": 99441,
+      "sha256": "983a422239e1712ded753b3bf9ecf47dc73f144d306029dcfa99e70a226883d2"
+    },
+    {
+      "nome": "olist_order_items_dataset.csv",
+      "tamanho_bytes": 15438671,
+      "linhas": 112650,
+      "sha256": "0bc4d068c4fe38cbb01bd90e8746e3c613fe7b4baef75fab7b0e329701c3e279"
+    },
+    {
+      "nome": "olist_order_payments_dataset.csv",
+      "tamanho_bytes": 5777138,
+      "linhas": 103886,
+      "sha256": "4f713964f2815dbbaa40b9488268c55aac3627bfce5aa96cf58d1f3616de3cc0"
+    },
+    {
+      "nome": "olist_order_reviews_dataset.csv",
+      "tamanho_bytes": 14451670,
+      "linhas": 104719,
+      "sha256": "012b61c7593e34f51fa614efdf802b9c7056ce6aae5307ddb93236e7cfc797d7"
+    },
+    {
+      "nome": "olist_products_dataset.csv",
+      "tamanho_bytes": 2379446,
+      "linhas": 32951,
+      "sha256": "3e6569628a17fbc75fd206ee357b59e20364b9afa90f5b6cd5b4d624c58aa9cc"
+    },
+    {
+      "nome": "olist_sellers_dataset.csv",
+      "tamanho_bytes": 174703,
+      "linhas": 3095,
+      "sha256": "1f643d2b950373b85735e7794b20986f528d7a000432e7c6f9bcbb44d0846a0e"
+    },
+    {
+      "nome": "olist_geolocation_dataset.csv",
+      "tamanho_bytes": 61273883,
+      "linhas": 1000163,
+      "sha256": "b514f6fc991b9566aeba02aa5d67e2c3630f034b60a0e05aa0d082a3b66d88d6"
+    },
+    {
+      "nome": "product_category_name_translation.csv",
+      "tamanho_bytes": 2613,
+      "linhas": 71,
+      "sha256": "a81f0d1f27b27e7293f761bc79e3ce8f348ee39c4b3ed3e49bde38f478586278"
+    }
+  ],
+  "arquivos_nao_versionados_por_git": [
+    "data/raw/*"
+  ],
+  "comandos_executados": [
+    {
+      "comando": "pwd && python --version && git status -sb && git log --oneline -1",
+      "codigo_saida": 0,
+      "resultado": "pasta ficamais, Python 3.15.3, branch main, commit a5692d7"
+    },
+    {
+      "comando": "python scripts/preparar_dados.py",
+      "codigo_saida": 0,
+      "resultado": "9 CSVs presentes, todas as colunas obrigatorias OK"
+    },
+    {
+      "comando": "python scripts/auditar_fase0.py",
+      "codigo_saida": 0,
+      "resultado": "auditoria completa executada; relatorio salvo em artifacts/fase0_auditoria.json"
+    },
+    {
+      "comando": "pytest -q",
+      "codigo_saida": 0,
+      "resultado": "29 testes aprovados (17 existentes + 12 novos em tests/test_fase0.py)"
+    },
+    {
+      "comando": "ruff check .",
+      "codigo_saida": 0,
+      "resultado": "All checks passed!"
+    }
+  ],
+  "arquivos_criados_nesta_rodada": [
+    "scripts/auditar_fase0.py",
+    "tests/test_fase0.py",
+    "artifacts/fase0_auditoria.json",
+    "reports/fase0-qualidade-dados.md (atualizado)",
+    "artifacts/run_manifest.json (atualizado)"
+  ],
+  "arquivos_alterados_nesta_rodada": [
+    "reports/fase0-qualidade-dados.md",
+    "artifacts/run_manifest.json"
+  ],
+  "commit_realizado": false,
+  "observacoes": "Nenhum dado inventado. Nenhum repositorio remoto criado. Nenhum push realizado. Nenhum CSV bruto versionado. Nenhum dado pessoal bruto exposto no relatorio. Fase 0 concluida; aguardando aprovacao do Pedro antes da Fase 1."
+}
