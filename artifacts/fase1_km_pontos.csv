@@ -1,0 +1,5 @@
+tempo_dias,eventos_em_t0,populacao_em_risco,eventos_acumulados,censurados_acumulados,sobrevivencia,probabilidade_evento,probabilidade_evento_percentual,ci_sobrevivencia_inferior,ci_sobrevivencia_superior,ci_evento_inferior,ci_evento_superior,probabilidade_evento_percentual_inferior,probabilidade_evento_percentual_superior
+30,893,87352,1471,6175,0.984349,0.015651,1.5651,0.983535,0.985123,0.014877,0.016465,1.4877,1.6465
+90,893,75091,1971,17778,0.978337,0.021663,2.1663,0.977368,0.979265,0.020735,0.022632,2.0735,2.2632
+180,893,55470,2391,37065,0.972108,0.027892,2.7892,0.970971,0.973201,0.026799,0.029029,2.6799,2.9029
+365,893,20923,2795,71120,0.961508,0.038492,3.8492,0.95994,0.963015,0.036985,0.04006,3.6985,4.006

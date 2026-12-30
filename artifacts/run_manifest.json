@@ -1,19 +1,23 @@
 {
-  "versao_manifesto": 3,
-  "fase": "0",
-  "status": "concluido",
+  "versao_manifesto": 5,
+  "fase": "1",
+  "status": "concluido_localmente_aguardando_revisao",
   "projeto": "ficamais",
   "versao_projeto": "0.2.0",
-  "commit_base": "a5692d7",
-  "mensagem_commit_base": "feat: scaffold inicial do FicaMais v0.2",
+  "commit_base": "5dd48f5",
+  "mensagem_commit_base": "feat: conclui auditoria de qualidade da Fase 0",
   "branch": "main",
+  "sincronizacao_remota": "main...origin/main (mesmo commit; alteracoes nao commitadas para revisao)",
   "ambiente": {
     "sistema_operacional": "Windows",
     "shell": "Git Bash",
     "python": "3.15.3",
     "ambiente_virtual": ".venv",
     "python_suportado": ">=3.11",
-    "ci_python_futuro": ["3.11", "3.13"],
+    "ci_python_futuro": [
+      "3.11",
+      "3.13"
+    ],
     "licenca_codigo": "MIT",
     "licenca_dados": "CC BY-NC-SA 4.0"
   },
@@ -82,29 +86,529 @@
       "sha256": "a81f0d1f27b27e7293f761bc79e3ce8f348ee39c4b3ed3e49bde38f478586278"
     }
   ],
+  "parametros_fase1": {
+    "janela_principal_inicio": "2017-01-01",
+    "janela_principal_fim": "2018-08-31",
+    "fim_observacao": "2018-09-01",
+    "limites_janela_principal": "inclusivos [2017-01-01, 2018-08-31]",
+    "cortes_mensais": "primeiro dia de cada mes, 2017-02-01 a 2018-08-01",
+    "quantidade_cortes": 19,
+    "horizontes_dias": [
+      90,
+      180
+    ],
+    "janela_alvo": "[corte, corte + horizonte) semiaberta",
+    "compra_elegivel_principal": "status diferente de canceled e unavailable",
+    "sensibilidade": "pipeline separado delivered: historia entregue confirmada < corte; alvo entregue confirmado < min(corte+horizonte, 2018-09-01)",
+    "fuso_horario": "desconhecido_nao_se_assume_utc",
+    "populacao_km": "clientes incidentes observados com primeira compra em [2017-01-01, 2018-09-01)",
+    "evento_km": "segunda compra elegivel (principal ou delivered conforme modo) dentro de [2017-01-01, 2018-09-01)",
+    "censura_km": "2018-09-01 menos data da primeira compra",
+    "compra_elegivel_delivered": "somente status delivered com order_delivered_customer_date nao nula",
+    "unidade_observacao_baselines": "cliente x corte (mesma pessoa pode aparecer em varios cortes)",
+    "janela_completa": "corte + horizonte <= 2018-09-01; coortes imaturas sao censuradas e nao entram na taxa de horizonte fixo",
+    "rfm_regras_predeclaradas": "ordem alto_valor > frio > medio > baixo; alto_valor: recencia<=30 e frequencia>=2; frio: recencia>365; medio: recencia<=90 ou frequencia>=2; baixo: restante"
+  },
+  "resultados_fase1": {
+    "fato": {
+      "n_pedidos": 99441,
+      "order_id_unico": true,
+      "order_id_duplicados": 0,
+      "soma_valor_mercadorias": 13591643.7,
+      "soma_valor_frete": 2251909.54,
+      "soma_valor_pago": 16008872.12
+    },
+    "reconciliacao": {
+      "ausencias_chave": {
+        "order_id": 0,
+        "customer_id": 0,
+        "customer_unique_id": 0,
+        "order_status": 0
+      },
+      "sem_itens": {
+        "total": 775,
+        "por_status": {
+          "canceled": 164,
+          "created": 5,
+          "invoiced": 2,
+          "shipped": 1,
+          "unavailable": 603
+        }
+      },
+      "sem_pagamento": {
+        "total": 1,
+        "por_status": {
+          "delivered": 1
+        }
+      },
+      "sem_review": {
+        "total": 768,
+        "por_status": {
+          "canceled": 20,
+          "created": 2,
+          "delivered": 646,
+          "invoiced": 5,
+          "processing": 6,
+          "shipped": 75,
+          "unavailable": 14
+        }
+      },
+      "diff_definicao": "valor_pago - (valor_mercadorias + valor_frete), por pedido",
+      "diff_zero_exato": 79038,
+      "diff_negativa": 9741,
+      "diff_positiva": 10662,
+      "diff_pequena_abs_ate_1": 19381,
+      "diff_grande_abs_acima_1": 1022,
+      "diff_min": -143.46,
+      "diff_p25": 0.0,
+      "diff_mediana": 0.0,
+      "diff_media": 1.66,
+      "diff_p75": 0.0,
+      "diff_p99": 1.63,
+      "diff_max": 3782.19,
+      "diff_max_abs": 3782.19,
+      "explicacao_zero": "zero exato = valor_pago igual à soma de price + freight_value no ponto flutuante; é igualdade aritmética, não receita/lucro",
+      "artefato_completo": "artifacts/fase1_reconciliacao.json"
+    },
+    "recompra_bruta_90_dias": {
+      "unidade_observacao": "cliente_corte",
+      "clientes_totais": 709798,
+      "clientes_unicos": 88781,
+      "clientes_maduros": 538252,
+      "positivos": 3884,
+      "censurados": 171085,
+      "clientes_janela_incompleta": 171546,
+      "positivos_janela_incompleta": 461,
+      "taxa": 0.007216,
+      "taxa_percentual": 0.7216,
+      "wilson_inferior": 0.006993,
+      "wilson_superior": 0.007446
+    },
+    "recompra_bruta_180_dias": {
+      "unidade_observacao": "cliente_corte",
+      "clientes_totais": 709798,
+      "clientes_unicos": 88781,
+      "clientes_maduros": 327587,
+      "positivos": 4489,
+      "censurados": 380147,
+      "clientes_janela_incompleta": 382211,
+      "positivos_janela_incompleta": 2064,
+      "taxa": 0.013703,
+      "taxa_percentual": 1.3703,
+      "wilson_inferior": 0.013311,
+      "wilson_superior": 0.014107
+    },
+    "kaplan_meier": {
+      "clientes": 94697,
+      "eventos": 2874,
+      "censurados": 91823,
+      "eventos_em_t0": 893,
+      "censurados_em_t0": 0,
+      "mediana_nao_reportada": true,
+      "motivo_sem_mediana": "curva nao cruza 50% de sobrevivencia",
+      "pontos_avaliacao": {
+        "30": {
+          "tempo_dias": 30,
+          "populacao_em_risco": 87352,
+          "eventos_acumulados": 1471,
+          "censurados_acumulados": 6175,
+          "sobrevivencia": 0.984349,
+          "probabilidade_evento": 0.015651,
+          "probabilidade_evento_percentual": 1.5651,
+          "ci_sobrevivencia_inferior": 0.983535,
+          "ci_sobrevivencia_superior": 0.985123,
+          "ci_evento_inferior": 0.014877,
+          "ci_evento_superior": 0.016465,
+          "probabilidade_evento_percentual_inferior": 1.4877,
+          "probabilidade_evento_percentual_superior": 1.6465
+        },
+        "90": {
+          "tempo_dias": 90,
+          "populacao_em_risco": 75091,
+          "eventos_acumulados": 1971,
+          "censurados_acumulados": 17778,
+          "sobrevivencia": 0.978337,
+          "probabilidade_evento": 0.021663,
+          "probabilidade_evento_percentual": 2.1663,
+          "ci_sobrevivencia_inferior": 0.977368,
+          "ci_sobrevivencia_superior": 0.979265,
+          "ci_evento_inferior": 0.020735,
+          "ci_evento_superior": 0.022632,
+          "probabilidade_evento_percentual_inferior": 2.0735,
+          "probabilidade_evento_percentual_superior": 2.2632
+        },
+        "180": {
+          "tempo_dias": 180,
+          "populacao_em_risco": 55470,
+          "eventos_acumulados": 2391,
+          "censurados_acumulados": 37065,
+          "sobrevivencia": 0.972108,
+          "probabilidade_evento": 0.027892,
+          "probabilidade_evento_percentual": 2.7892,
+          "ci_sobrevivencia_inferior": 0.970971,
+          "ci_sobrevivencia_superior": 0.973201,
+          "ci_evento_inferior": 0.026799,
+          "ci_evento_superior": 0.029029,
+          "probabilidade_evento_percentual_inferior": 2.6799,
+          "probabilidade_evento_percentual_superior": 2.9029
+        },
+        "365": {
+          "tempo_dias": 365,
+          "populacao_em_risco": 20923,
+          "eventos_acumulados": 2795,
+          "censurados_acumulados": 71120,
+          "sobrevivencia": 0.961508,
+          "probabilidade_evento": 0.038492,
+          "probabilidade_evento_percentual": 3.8492,
+          "ci_sobrevivencia_inferior": 0.95994,
+          "ci_sobrevivencia_superior": 0.963015,
+          "ci_evento_inferior": 0.036985,
+          "ci_evento_superior": 0.04006,
+          "probabilidade_evento_percentual_inferior": 3.6985,
+          "probabilidade_evento_percentual_superior": 4.006
+        }
+      }
+    },
+    "baseline_rfm_90_dias": {
+      "alto_valor": {
+        "suporte": 2943,
+        "clientes_unicos": 2700,
+        "clientes_maduros": 2505,
+        "positivos": 130,
+        "clientes_janela_incompleta": 438,
+        "positivos_janela_incompleta": 12,
+        "taxa": 0.051896,
+        "taxa_percentual": 5.1896,
+        "wilson_inferior": 0.043876,
+        "wilson_superior": 0.061289,
+        "pct_populacao": 0.41
+      },
+      "medio": {
+        "suporte": 258957,
+        "clientes_unicos": 88443,
+        "clientes_maduros": 217876,
+        "positivos": 1976,
+        "clientes_janela_incompleta": 41081,
+        "positivos_janela_incompleta": 183,
+        "taxa": 0.009069,
+        "taxa_percentual": 0.9069,
+        "wilson_inferior": 0.00868,
+        "wilson_superior": 0.009476,
+        "pct_populacao": 36.48
+      },
+      "baixo": {
+        "suporte": 388933,
+        "clientes_unicos": 68751,
+        "clientes_maduros": 290211,
+        "positivos": 1671,
+        "clientes_janela_incompleta": 98722,
+        "positivos_janela_incompleta": 209,
+        "taxa": 0.005758,
+        "taxa_percentual": 0.5758,
+        "wilson_inferior": 0.005489,
+        "wilson_superior": 0.00604,
+        "pct_populacao": 54.79
+      },
+      "frio": {
+        "suporte": 58965,
+        "clientes_unicos": 17549,
+        "clientes_maduros": 27660,
+        "positivos": 107,
+        "clientes_janela_incompleta": 31305,
+        "positivos_janela_incompleta": 57,
+        "taxa": 0.003868,
+        "taxa_percentual": 0.3868,
+        "wilson_inferior": 0.003203,
+        "wilson_superior": 0.004672,
+        "pct_populacao": 8.31
+      }
+    },
+    "baseline_rfm_180_dias": {
+      "alto_valor": {
+        "suporte": 2943,
+        "clientes_unicos": 2700,
+        "clientes_maduros": 1809,
+        "positivos": 135,
+        "clientes_janela_incompleta": 1134,
+        "positivos_janela_incompleta": 50,
+        "taxa": 0.074627,
+        "taxa_percentual": 7.4627,
+        "wilson_inferior": 0.063398,
+        "wilson_superior": 0.087659,
+        "pct_populacao": 0.41
+      },
+      "medio": {
+        "suporte": 258957,
+        "clientes_unicos": 88443,
+        "clientes_maduros": 153028,
+        "positivos": 2404,
+        "clientes_janela_incompleta": 105929,
+        "positivos_janela_incompleta": 875,
+        "taxa": 0.01571,
+        "taxa_percentual": 1.571,
+        "wilson_inferior": 0.015099,
+        "wilson_superior": 0.016345,
+        "pct_populacao": 36.48
+      },
+      "baixo": {
+        "suporte": 388933,
+        "clientes_unicos": 68751,
+        "clientes_maduros": 168312,
+        "positivos": 1907,
+        "clientes_janela_incompleta": 220621,
+        "positivos_janela_incompleta": 979,
+        "taxa": 0.01133,
+        "taxa_percentual": 1.133,
+        "wilson_inferior": 0.010836,
+        "wilson_superior": 0.011847,
+        "pct_populacao": 54.79
+      },
+      "frio": {
+        "suporte": 58965,
+        "clientes_unicos": 17549,
+        "clientes_maduros": 4438,
+        "positivos": 43,
+        "clientes_janela_incompleta": 54527,
+        "positivos_janela_incompleta": 160,
+        "taxa": 0.009689,
+        "taxa_percentual": 0.9689,
+        "wilson_inferior": 0.007201,
+        "wilson_superior": 0.013025,
+        "pct_populacao": 8.31
+      }
+    },
+    "sensibilidade_delivered": {
+      "recompra_bruta_90_dias": {
+        "unidade_observacao": "cliente_corte",
+        "clientes_totais": 658125,
+        "clientes_unicos": 85247,
+        "clientes_maduros": 493267,
+        "positivos": 3084,
+        "censurados": 164441,
+        "clientes_janela_incompleta": 164858,
+        "positivos_janela_incompleta": 417,
+        "taxa": 0.006252,
+        "taxa_percentual": 0.6252,
+        "wilson_inferior": 0.006036,
+        "wilson_superior": 0.006476
+      },
+      "recompra_bruta_180_dias": {
+        "unidade_observacao": "cliente_corte",
+        "clientes_totais": 658125,
+        "clientes_unicos": 85247,
+        "clientes_maduros": 295478,
+        "positivos": 3804,
+        "censurados": 360789,
+        "clientes_janela_incompleta": 362647,
+        "positivos_janela_incompleta": 1858,
+        "taxa": 0.012874,
+        "taxa_percentual": 1.2874,
+        "wilson_inferior": 0.012474,
+        "wilson_superior": 0.013287
+      },
+      "kaplan_meier": {
+        "clientes": 93029,
+        "eventos": 2786,
+        "censurados": 90243,
+        "eventos_em_t0": 849,
+        "censurados_em_t0": 0,
+        "mediana_nao_reportada": true,
+        "motivo_sem_mediana": "curva nao cruza 50% de sobrevivencia",
+        "pontos_avaliacao": {
+          "30": {
+            "tempo_dias": 30,
+            "populacao_em_risco": 85836,
+            "eventos_acumulados": 1418,
+            "censurados_acumulados": 6074,
+            "sobrevivencia": 0.984639,
+            "probabilidade_evento": 0.015361,
+            "probabilidade_evento_percentual": 1.5361,
+            "ci_sobrevivencia_inferior": 0.983825,
+            "ci_sobrevivencia_superior": 0.985413,
+            "ci_evento_inferior": 0.014587,
+            "ci_evento_superior": 0.016175,
+            "probabilidade_evento_percentual_inferior": 1.4587,
+            "probabilidade_evento_percentual_superior": 1.6175
+          },
+          "90": {
+            "tempo_dias": 90,
+            "populacao_em_risco": 73717,
+            "eventos_acumulados": 1907,
+            "censurados_acumulados": 17546,
+            "sobrevivencia": 0.978649,
+            "probabilidade_evento": 0.021351,
+            "probabilidade_evento_percentual": 2.1351,
+            "ci_sobrevivencia_inferior": 0.977678,
+            "ci_sobrevivencia_superior": 0.979579,
+            "ci_evento_inferior": 0.020421,
+            "ci_evento_superior": 0.022322,
+            "probabilidade_evento_percentual_inferior": 2.0421,
+            "probabilidade_evento_percentual_superior": 2.2322
+          },
+          "180": {
+            "tempo_dias": 180,
+            "populacao_em_risco": 54434,
+            "eventos_acumulados": 2317,
+            "censurados_acumulados": 36500,
+            "sobrevivencia": 0.97244,
+            "probabilidade_evento": 0.02756,
+            "probabilidade_evento_percentual": 2.756,
+            "ci_sobrevivencia_inferior": 0.971298,
+            "ci_sobrevivencia_superior": 0.973538,
+            "ci_evento_inferior": 0.026462,
+            "ci_evento_superior": 0.028702,
+            "probabilidade_evento_percentual_inferior": 2.6462,
+            "probabilidade_evento_percentual_superior": 2.8702
+          },
+          "365": {
+            "tempo_dias": 365,
+            "populacao_em_risco": 20426,
+            "eventos_acumulados": 2710,
+            "censurados_acumulados": 70029,
+            "sobrevivencia": 0.961938,
+            "probabilidade_evento": 0.038062,
+            "probabilidade_evento_percentual": 3.8062,
+            "ci_sobrevivencia_inferior": 0.960363,
+            "ci_sobrevivencia_superior": 0.963452,
+            "ci_evento_inferior": 0.036548,
+            "ci_evento_superior": 0.039637,
+            "probabilidade_evento_percentual_inferior": 3.6548,
+            "probabilidade_evento_percentual_superior": 3.9637
+          }
+        }
+      },
+      "baseline_rfm_90_dias": {
+        "alto_valor": {
+          "suporte": 1693,
+          "clientes_unicos": 1615,
+          "clientes_maduros": 1383,
+          "positivos": 64,
+          "clientes_janela_incompleta": 310,
+          "positivos_janela_incompleta": 8,
+          "taxa": 0.046276,
+          "taxa_percentual": 4.6276,
+          "wilson_inferior": 0.036405,
+          "wilson_superior": 0.058661,
+          "pct_populacao": 0.26
+        },
+        "medio": {
+          "suporte": 218225,
+          "clientes_unicos": 84814,
+          "clientes_maduros": 181219,
+          "positivos": 1452,
+          "clientes_janela_incompleta": 37006,
+          "positivos_janela_incompleta": 152,
+          "taxa": 0.008012,
+          "taxa_percentual": 0.8012,
+          "wilson_inferior": 0.007612,
+          "wilson_superior": 0.008433,
+          "pct_populacao": 33.16
+        },
+        "baixo": {
+          "suporte": 381157,
+          "clientes_unicos": 67486,
+          "clientes_maduros": 284047,
+          "positivos": 1472,
+          "clientes_janela_incompleta": 97110,
+          "positivos_janela_incompleta": 203,
+          "taxa": 0.005182,
+          "taxa_percentual": 0.5182,
+          "wilson_inferior": 0.004925,
+          "wilson_superior": 0.005453,
+          "pct_populacao": 57.92
+        },
+        "frio": {
+          "suporte": 57050,
+          "clientes_unicos": 17083,
+          "clientes_maduros": 26618,
+          "positivos": 96,
+          "clientes_janela_incompleta": 30432,
+          "positivos_janela_incompleta": 54,
+          "taxa": 0.003607,
+          "taxa_percentual": 0.3607,
+          "wilson_inferior": 0.002955,
+          "wilson_superior": 0.004402,
+          "pct_populacao": 8.67
+        }
+      },
+      "baseline_rfm_180_dias": {
+        "alto_valor": {
+          "suporte": 1693,
+          "clientes_unicos": 1615,
+          "clientes_maduros": 984,
+          "positivos": 70,
+          "clientes_janela_incompleta": 709,
+          "positivos_janela_incompleta": 29,
+          "taxa": 0.071138,
+          "taxa_percentual": 7.1138,
+          "wilson_inferior": 0.056689,
+          "wilson_superior": 0.088922,
+          "pct_populacao": 0.26
+        },
+        "medio": {
+          "suporte": 218225,
+          "clientes_unicos": 84814,
+          "clientes_maduros": 126127,
+          "positivos": 1901,
+          "clientes_janela_incompleta": 92098,
+          "positivos_janela_incompleta": 721,
+          "taxa": 0.015072,
+          "taxa_percentual": 1.5072,
+          "wilson_inferior": 0.014414,
+          "wilson_superior": 0.015759,
+          "pct_populacao": 33.16
+        },
+        "baixo": {
+          "suporte": 381157,
+          "clientes_unicos": 67486,
+          "clientes_maduros": 164201,
+          "positivos": 1792,
+          "clientes_janela_incompleta": 216956,
+          "positivos_janela_incompleta": 957,
+          "taxa": 0.010913,
+          "taxa_percentual": 1.0913,
+          "wilson_inferior": 0.010422,
+          "wilson_superior": 0.011428,
+          "pct_populacao": 57.92
+        },
+        "frio": {
+          "suporte": 57050,
+          "clientes_unicos": 17083,
+          "clientes_maduros": 4166,
+          "positivos": 41,
+          "clientes_janela_incompleta": 52884,
+          "positivos_janela_incompleta": 151,
+          "taxa": 0.009842,
+          "taxa_percentual": 0.9842,
+          "wilson_inferior": 0.007263,
+          "wilson_superior": 0.013323,
+          "pct_populacao": 8.67
+        }
+      },
+      "artefatos": [
+        "artifacts/fase1_sensibilidade_delivered_coortes.csv",
+        "artifacts/fase1_sensibilidade_delivered_km_curva.csv",
+        "artifacts/fase1_sensibilidade_delivered_km_pontos.csv",
+        "artifacts/fase1_sensibilidade_delivered_rfm_baseline.csv"
+      ]
+    },
+    "baselines_por_grupo_recortes_completos": "artifacts/fase1_resumo.json e artifacts/fase1_coortes.csv"
+  },
   "arquivos_nao_versionados_por_git": [
-    "data/raw/*"
+    "data/raw/*",
+    "data/processed/*",
+    "outputs/*"
   ],
   "comandos_executados": [
     {
-      "comando": "pwd && python --version && git status -sb && git log --oneline -1",
+      "comando": "python scripts/executar_fase1.py",
       "codigo_saida": 0,
-      "resultado": "pasta ficamais, Python 3.15.3, branch main, commit a5692d7"
-    },
-    {
-      "comando": "python scripts/preparar_dados.py",
-      "codigo_saida": 0,
-      "resultado": "9 CSVs presentes, todas as colunas obrigatorias OK"
-    },
-    {
-      "comando": "python scripts/auditar_fase0.py",
-      "codigo_saida": 0,
-      "resultado": "auditoria completa executada; relatorio salvo em artifacts/fase0_auditoria.json"
+      "resultado": "Fato: 99441 pedidos unicos; 38 snapshots principal + 38 delivered; 79 arquivos locais ignorados; KM principal/delivered e baselines completos gerados"
     },
     {
       "comando": "pytest -q",
       "codigo_saida": 0,
-      "resultado": "29 testes aprovados (17 existentes + 12 novos em tests/test_fase0.py)"
+      "resultado": "75 testes aprovados (29 existentes + 46 da Fase 1)"
     },
     {
       "comando": "ruff check .",
@@ -113,16 +617,46 @@
     }
   ],
   "arquivos_criados_nesta_rodada": [
-    "scripts/auditar_fase0.py",
-    "tests/test_fase0.py",
-    "artifacts/fase0_auditoria.json",
-    "reports/fase0-qualidade-dados.md (atualizado)",
-    "artifacts/run_manifest.json (atualizado)"
+    "ficamais/baselines.py",
+    "ficamais/kaplan_meier.py",
+    "ficamais/preparacao.py",
+    "ficamais/snapshots.py",
+    "scripts/executar_fase1.py",
+    "tests/test_artefatos_fase1.py",
+    "tests/test_baselines.py",
+    "tests/test_kaplan_meier.py",
+    "tests/test_preparacao.py",
+    "tests/test_snapshots.py",
+    "reports/fase1-coortes-baselines.md",
+    "artifacts/fase1_coortes.csv",
+    "artifacts/fase1_kaplan_meier.csv",
+    "artifacts/fase1_km_pontos.csv",
+    "artifacts/fase1_reconciliacao.json",
+    "artifacts/fase1_resumo.json",
+    "artifacts/fase1_rfm_baseline.csv",
+    "artifacts/fase1_sensibilidade_delivered_coortes.csv",
+    "artifacts/fase1_sensibilidade_delivered_km_curva.csv",
+    "artifacts/fase1_sensibilidade_delivered_km_pontos.csv",
+    "artifacts/fase1_sensibilidade_delivered_rfm_baseline.csv"
   ],
   "arquivos_alterados_nesta_rodada": [
-    "reports/fase0-qualidade-dados.md",
+    "README.md",
     "artifacts/run_manifest.json"
   ],
   "commit_realizado": false,
-  "observacoes": "Nenhum dado inventado. Nenhum repositorio remoto criado. Nenhum push realizado. Nenhum CSV bruto versionado. Nenhum dado pessoal bruto exposto no relatorio. Fase 0 concluida; aguardando aprovacao do Pedro antes da Fase 1."
+  "observacoes": "Nenhum dado inventado. Nenhum CSV bruto, snapshot individual, ID completo, texto de review ou segredo versionado. Fase 1 corrigida e aguardando revisao do Pedro; nenhum commit, push ou avanco para Fase 2.",
+  "arquivos_individuais_locais": {
+    "diretorio": "data/processed/fase1",
+    "quantidade": 79,
+    "ignorados_por_git": true,
+    "composicao": [
+      "fato_pedidos.pkl.gz (1)",
+      "principal/snapshot_YYYY-MM-DD_h{90,180}.csv.gz (38)",
+      "delivered/snapshot_YYYY-MM-DD_h{90,180}.csv.gz (38)",
+      "km_clientes_principal.csv.gz e km_clientes_delivered.csv.gz (2)"
+    ],
+    "evidencia": "git check-ignore -v confirma .gitignore:13:data/processed/* para os 79 arquivos; git status --ignored -s mostra !! data/processed/fase1/"
+  },
+  "push_realizado": false,
+  "fase2_iniciada": false
 }

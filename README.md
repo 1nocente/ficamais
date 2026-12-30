@@ -15,7 +15,11 @@ Não é só um modelo de churn. Não é só um sistema de recomendação. É a d
 
 **Scaffold v0.2.** O plano externo de execução foi mesclado como manual metodológico. Já existem estrutura simples, contratos de dados, agregações sem multiplicar receita, funções temporais/coorte/censura, resumo BTYD/RFM, métricas de ranking/calibração, economia de incentivo por emissão/resgate, desenho de teste A/B, testes e app inicial.
 
-Ainda **não** há modelo treinado, resultado com a base Olist nem dashboard publicado. Os números exibidos no app inicial são ilustrativos e estão rotulados como exemplo.
+Ainda **não** há modelo treinado, CLV, recomendação ou dashboard publicado. Os números exibidos no app inicial são ilustrativos e estão rotulados como exemplo.
+
+**Fase 0 concluída:** fonte, contrato e qualidade dos dados Olist auditados com hashes SHA-256.
+
+**Fase 1 concluída:** preparação da tabela fato, snapshots mensais com censura, baselines de recompra, Kaplan-Meier puro e sensibilidade delivered executados com dados reais da Olist. Artefatos agregados em `artifacts/` e relatório em `reports/fase1-coortes-baselines.md`. Bases individuais ficam apenas em `data/processed/fase1/` (ignorado pelo Git).
 
 ## Por que este problema é difícil
 
@@ -117,8 +121,8 @@ Identificador correto da pessoa: `customer_unique_id`. O campo `customer_id` mud
 ## Roadmap
 
 - [x] Scaffold v0.2 com manual de execução mesclado
-- [ ] Fase 0 — baixar a base, reconciliar contagens e relatório de qualidade
-- [ ] Fase 1 — preparação, coortes mensais, baselines RFM e Kaplan-Meier
+- [x] Fase 0 — baixar a base, reconciliar contagens e relatório de qualidade
+- [x] Fase 1 — preparação, coortes mensais, baselines RFM e Kaplan-Meier
 - [ ] Fase 2 — recompra calibrada contra baseline; survival/BTYD condicionais
 - [ ] Fase 3 — valor futuro com shrinkage; Gamma-Gamma condicional
 - [ ] Fase 4 — recomendação de categoria; produto/vendedor/NLP condicionais
