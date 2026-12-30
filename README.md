@@ -15,11 +15,13 @@ Não é só um modelo de churn. Não é só um sistema de recomendação. É a d
 
 **Scaffold v0.2.** O plano externo de execução foi mesclado como manual metodológico. Já existem estrutura simples, contratos de dados, agregações sem multiplicar receita, funções temporais/coorte/censura, resumo BTYD/RFM, métricas de ranking/calibração, economia de incentivo por emissão/resgate, desenho de teste A/B, testes e app inicial.
 
-Ainda **não** há modelo treinado, CLV, recomendação ou dashboard publicado. Os números exibidos no app inicial são ilustrativos e estão rotulados como exemplo.
-
 **Fase 0 concluída:** fonte, contrato e qualidade dos dados Olist auditados com hashes SHA-256.
 
 **Fase 1 concluída:** preparação da tabela fato, snapshots mensais com censura, baselines de recompra, Kaplan-Meier puro e sensibilidade delivered executados com dados reais da Olist. Artefatos agregados em `artifacts/` e relatório em `reports/fase1-coortes-baselines.md`. Bases individuais ficam apenas em `data/processed/fase1/` (ignorado pelo Git).
+
+**Fase 2 avaliada (recompra calibrada, 90 e 180 dias):** modelos candidatos foram comparados aos baselines da Fase 1 em folds temporais, com calibração Platt fora do tempo. No horizonte de **90 dias**, a regressão logística regularizada calibrada (`logistica_C_0.01`) atendeu à regra pré-declarada de adoção frente ao baseline de frequência. No horizonte de **180 dias**, o baseline RFM venceu e o modelo foi rejeitado explicitamente (Brier calibrado levemente pior que o baseline). Relatório detalhado em `reports/fase2-recompra-calibrada.md`; artefatos agregados em `artifacts/fase2_*` e `artifacts/run_manifest.json`.
+
+Ainda **não** há modelo final serializado para produção, CLV, recomendação, política de incentivo, dashboard publicado ou Fase 3. Os números exibidos no app inicial são ilustrativos e estão rotulados como exemplo.
 
 ## Por que este problema é difícil
 
@@ -123,7 +125,7 @@ Identificador correto da pessoa: `customer_unique_id`. O campo `customer_id` mud
 - [x] Scaffold v0.2 com manual de execução mesclado
 - [x] Fase 0 — baixar a base, reconciliar contagens e relatório de qualidade
 - [x] Fase 1 — preparação, coortes mensais, baselines RFM e Kaplan-Meier
-- [ ] Fase 2 — recompra calibrada contra baseline; survival/BTYD condicionais
+- [x] Fase 2 — recompra calibrada avaliada em 90 e 180 dias contra baselines (90 dias: modelo adotado; 180 dias: baseline RFM venceu); survival/BTYD condicionais não executados
 - [ ] Fase 3 — valor futuro com shrinkage; Gamma-Gamma condicional
 - [ ] Fase 4 — recomendação de categoria; produto/vendedor/NLP condicionais
 - [ ] Fase 5 — política de incentivo, sensibilidade econômica e teste A/B
