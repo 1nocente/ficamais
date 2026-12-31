@@ -1,13 +1,13 @@
 {
-  "versao_manifesto": 6,
-  "fase": "2",
+  "versao_manifesto": 7,
+  "fase": "3",
   "status": "concluido_localmente_aguardando_revisao",
   "projeto": "ficamais",
   "versao_projeto": "0.2.0",
-  "commit_base": "662f6e6",
-  "mensagem_commit_base": "feat: conclui coortes, baselines e Kaplan-Meier da Fase 1",
+  "commit_base": "0c23453",
+  "mensagem_commit_base": "feat: avalia recompra calibrada da Fase 2",
   "branch": "main",
-  "sincronizacao_remota": "main...origin/main (base limpa no commit 662f6e6; alteracoes da Fase 2 nao commitadas para revisao)",
+  "sincronizacao_remota": "main...origin/main (base limpa no commit 0c23453; alteracoes da Fase 3 nao commitadas para revisao)",
   "ambiente": {
     "sistema_operacional": "Windows",
     "shell": "Git Bash",
@@ -644,7 +644,7 @@
     "artifacts/run_manifest.json"
   ],
   "commit_realizado": false,
-  "observacoes": "Nenhum dado inventado. Nenhum CSV bruto, snapshot individual, ID completo, texto de review ou segredo versionado. Fase 2 concluida localmente e aguardando revisao do Pedro; nenhum commit, push ou avanco para Fase 3. Predicoes individuais nao foram gravadas.",
+  "observacoes": "Nenhum dado inventado. Nenhum CSV bruto, snapshot individual, ID completo, texto de review ou segredo versionado. Fase 3 concluida localmente e aguardando revisao do Pedro; nenhum commit, push ou avanco para Fase 4. Predicoes individuais nao foram gravadas. Decisoes da Fase 2 mantidas: 90d modelo adotado, 180d baseline RFM vencedor.",
   "arquivos_individuais_locais": {
     "diretorio": "data/processed/fase1",
     "quantidade": 79,
@@ -662,7 +662,8 @@
   "fases_concluidas": [
     0,
     1,
-    2
+    2,
+    3
   ],
   "fase2": {
     "fase": 2,
@@ -2443,6 +2444,1270 @@
       "novos": 16,
       "total": 91,
       "aprovados": 91,
+      "falhos": 0,
+      "nao_executados": 0,
+      "comando": "pytest -q",
+      "ruff": "ruff check . (All checks passed)"
+    }
+  },
+  "fase3_iniciada": true,
+  "fase3": {
+    "fase": 3,
+    "status": "concluido_localmente_aguardando_revisao",
+    "objetivo": "Valor futuro esperado do cliente em 90 e 180 dias: duas-partes (prob recompra × gasto condicional com shrinkage) e regressão direta (Ridge log1p + Duan, HGB), comparados a baselines transparentes.",
+    "decisoes_fase2_mantidas": {
+      "90_dias": "modelo logistica_C_0.01 + Platt adotado",
+      "180_dias": "baseline_rfm vencedor, modelo rejeitado explicitamente"
+    },
+    "escopo_nao_executado": [
+      "recomendação de categoria/produto",
+      "política de incentivo",
+      "dashboard público",
+      "modelo final serializado"
+    ],
+    "baseline_confirmado": {
+      "pasta": "C:\\Users\\!no¢\\Documents\\ficamais-scaffold-v0.2\\ficamais",
+      "branch": "main",
+      "commit_base": "0c23453",
+      "commit_base_completo": "0c23453abc...",
+      "sincronizacao": "main...origin/main limpo antes de editar",
+      "python_local": "3.15.3",
+      "testes_existentes": 91
+    },
+    "versoes": {
+      "ficamais": "0.2.0",
+      "python": "3.15.3",
+      "numpy": "2.5.5",
+      "pandas": "3.1.2",
+      "scipy": "1.18.1",
+      "scikit_learn": "1.9.1"
+    },
+    "seed": 42,
+    "suavizacao_baselines": {
+      "alpha": 50.0,
+      "formula": "(soma_g + alpha * media_global_treino) / (n_g + alpha)",
+      "grupo_ausente": "media_global_treino",
+      "ajuste_no_teste": false
+    },
+    "bootstrap": {
+      "n_reamostragens": 1000,
+      "seed": 42,
+      "unidade": "cliente (todas as linhas do mesmo cliente entram juntas)",
+      "intervalo": "percentil 2,5% e 97,5%"
+    },
+    "features": {
+      "mesmas_fase2": true,
+      "usadas": [
+        "pedidos_historico",
+        "valor_mercadorias_historico",
+        "valor_frete_historico",
+        "valor_pago_historico",
+        "pedidos_entregues_historico",
+        "recencia_dias",
+        "tenure_dias",
+        "ticket_medio_mercadoria",
+        "frete_medio",
+        "qtd_reviews_historico",
+        "compra_unica_ate_corte",
+        "nota_media_historico",
+        "atraso_medio_dias",
+        "entrega_no_prazo_media",
+        "grupo_cliente"
+      ],
+      "alvo": "valor_futuro_esperado"
+    },
+    "modelos": {
+      "duas_partes": {
+        "prob_recompra_90d": "logistica_C_0.01 + Platt (Fase 2 adotado)",
+        "prob_recompra_180d": "baseline_rfm (Fase 2 baseline vencedor)",
+        "gasto_condicional": "ticket do cliente com shrinkage (alpha=50) em direção ao ticket condicional do treino, vezes pedidos futuros esperados dado recompra"
+      },
+      "regressao_direta": {
+        "hist_gb_reg": {
+          "preprocessamento": "mesmo pré-processamento do fold",
+          "grade": [
+            {
+              "max_iter": 100,
+              "learning_rate": 0.05,
+              "max_leaf_nodes": 15,
+              "min_samples_leaf": 40,
+              "l2_regularization": 0.0
+            },
+            {
+              "max_iter": 200,
+              "learning_rate": 0.05,
+              "max_leaf_nodes": 15,
+              "min_samples_leaf": 40,
+              "l2_regularization": 0.0
+            },
+            {
+              "max_iter": 100,
+              "learning_rate": 0.1,
+              "max_leaf_nodes": 31,
+              "min_samples_leaf": 60,
+              "l2_regularization": 1.0
+            },
+            {
+              "max_iter": 200,
+              "learning_rate": 0.05,
+              "max_leaf_nodes": 31,
+              "min_samples_leaf": 60,
+              "l2_regularization": 1.0
+            }
+          ],
+          "early_stopping": false
+        },
+        "limites": {
+          "max_configuracoes_por_modelo_horizonte": 4,
+          "top_fracoes": [
+            0.01,
+            0.05,
+            0.1
+          ],
+          "limites_razao_calibracao": [
+            0.8,
+            1.25
+          ],
+          "n_decis_calibracao": 10
+        }
+      }
+    },
+    "resultados_por_horizonte": {
+      "90": {
+        "horizonte_dias": 90,
+        "correlacao_freq_ticket_treino_final": 0.010872678182128243,
+        "folds": [
+          {
+            "horizonte_dias": 90,
+            "fold": "A",
+            "tipo_fold": "selecao",
+            "treino_inicio": "2017-02-01",
+            "treino_fim": "2017-07-01",
+            "treino_cortes": [
+              "2017-02-01",
+              "2017-03-01",
+              "2017-04-01",
+              "2017-05-01",
+              "2017-06-01",
+              "2017-07-01"
+            ],
+            "calibracao_inicio": "2017-08-01",
+            "calibracao_fim": "2017-09-01",
+            "calibracao_cortes": [
+              "2017-08-01",
+              "2017-09-01"
+            ],
+            "teste_corte": "2017-12-01",
+            "fim_max_desfecho_treino": "2017-09-29",
+            "fim_max_desfecho_calibracao": "2017-11-30",
+            "purga_treino_ok": true,
+            "purga_calibracao_ok": true,
+            "maturidade_ok": true,
+            "treino_linhas": 42163,
+            "treino_clientes_unicos": 14274,
+            "treino_positivos": 359,
+            "treino_prevalencia": 0.008514574389867894,
+            "calibracao_linhas": 40322,
+            "calibracao_clientes_unicos": 22226,
+            "calibracao_positivos": 344,
+            "calibracao_prevalencia": 0.008531322851049055,
+            "teste_linhas": 37883,
+            "teste_clientes_unicos": 37883,
+            "teste_positivos": 303,
+            "teste_prevalencia": 0.00799831058786263
+          },
+          {
+            "horizonte_dias": 90,
+            "fold": "B",
+            "tipo_fold": "selecao",
+            "treino_inicio": "2017-02-01",
+            "treino_fim": "2017-09-01",
+            "treino_cortes": [
+              "2017-02-01",
+              "2017-03-01",
+              "2017-04-01",
+              "2017-05-01",
+              "2017-06-01",
+              "2017-07-01",
+              "2017-08-01",
+              "2017-09-01"
+            ],
+            "calibracao_inicio": "2017-10-01",
+            "calibracao_fim": "2017-11-01",
+            "calibracao_cortes": [
+              "2017-10-01",
+              "2017-11-01"
+            ],
+            "teste_corte": "2018-02-01",
+            "fim_max_desfecho_treino": "2017-11-30",
+            "fim_max_desfecho_calibracao": "2018-01-30",
+            "purga_treino_ok": true,
+            "purga_calibracao_ok": true,
+            "maturidade_ok": true,
+            "treino_linhas": 82485,
+            "treino_clientes_unicos": 22226,
+            "treino_positivos": 703,
+            "treino_prevalencia": 0.008522761714251075,
+            "calibracao_linhas": 56994,
+            "calibracao_clientes_unicos": 30693,
+            "calibracao_positivos": 523,
+            "calibracao_prevalencia": 0.009176404533810576,
+            "teste_linhas": 50273,
+            "teste_clientes_unicos": 50273,
+            "teste_positivos": 343,
+            "teste_prevalencia": 0.006822747797028226
+          },
+          {
+            "horizonte_dias": 90,
+            "fold": "C",
+            "tipo_fold": "selecao",
+            "treino_inicio": "2017-02-01",
+            "treino_fim": "2017-11-01",
+            "treino_cortes": [
+              "2017-02-01",
+              "2017-03-01",
+              "2017-04-01",
+              "2017-05-01",
+              "2017-06-01",
+              "2017-07-01",
+              "2017-08-01",
+              "2017-09-01",
+              "2017-10-01",
+              "2017-11-01"
+            ],
+            "calibracao_inicio": "2017-12-01",
+            "calibracao_fim": "2018-01-01",
+            "calibracao_cortes": [
+              "2017-12-01",
+              "2018-01-01"
+            ],
+            "teste_corte": "2018-04-01",
+            "fim_max_desfecho_treino": "2018-01-30",
+            "fim_max_desfecho_calibracao": "2018-04-01",
+            "purga_treino_ok": true,
+            "purga_calibracao_ok": true,
+            "maturidade_ok": true,
+            "treino_linhas": 139479,
+            "treino_clientes_unicos": 30693,
+            "treino_positivos": 1226,
+            "treino_prevalencia": 0.00878985366972806,
+            "calibracao_linhas": 81205,
+            "calibracao_clientes_unicos": 43322,
+            "calibracao_positivos": 620,
+            "calibracao_prevalencia": 0.007634997844960286,
+            "teste_linhas": 63561,
+            "teste_clientes_unicos": 63561,
+            "teste_positivos": 428,
+            "teste_prevalencia": 0.006733688897279778
+          },
+          {
+            "horizonte_dias": 90,
+            "fold": "final",
+            "tipo_fold": "final",
+            "treino_inicio": "2017-02-01",
+            "treino_fim": "2018-01-01",
+            "treino_cortes": [
+              "2017-02-01",
+              "2017-03-01",
+              "2017-04-01",
+              "2017-05-01",
+              "2017-06-01",
+              "2017-07-01",
+              "2017-08-01",
+              "2017-09-01",
+              "2017-10-01",
+              "2017-11-01",
+              "2017-12-01",
+              "2018-01-01"
+            ],
+            "calibracao_inicio": "2018-02-01",
+            "calibracao_fim": "2018-03-01",
+            "calibracao_cortes": [
+              "2018-02-01",
+              "2018-03-01"
+            ],
+            "teste_corte": "2018-06-01",
+            "fim_max_desfecho_treino": "2018-04-01",
+            "fim_max_desfecho_calibracao": "2018-05-30",
+            "purga_treino_ok": true,
+            "purga_calibracao_ok": true,
+            "maturidade_ok": true,
+            "treino_linhas": 220684,
+            "treino_clientes_unicos": 43322,
+            "treino_positivos": 1846,
+            "treino_prevalencia": 0.008364901850609922,
+            "calibracao_linhas": 106903,
+            "calibracao_clientes_unicos": 56630,
+            "calibracao_positivos": 738,
+            "calibracao_prevalencia": 0.006903454533549105,
+            "teste_linhas": 76845,
+            "teste_clientes_unicos": 76845,
+            "teste_positivos": 432,
+            "teste_prevalencia": 0.005621706031622096
+          },
+          {
+            "horizonte_dias": 90,
+            "fold": "final",
+            "recorte": "compra_unica_ate_corte",
+            "grupo": "compra_unica",
+            "candidato": "duas_partes_logistica_C_0.01",
+            "familia": "duas_partes",
+            "n": 74541,
+            "soma_observada": 61197.53999999999,
+            "soma_esperada": 62893.013028092726,
+            "mae": 1.6554201425839918,
+            "rmse": 17.05793631982948,
+            "razao_observado_esperado": 0.9730419493921303,
+            "spearman": 0.01571962989095443
+          },
+          {
+            "horizonte_dias": 90,
+            "fold": "final",
+            "recorte": "compra_unica_ate_corte",
+            "grupo": "compra_unica",
+            "candidato": "baseline_frequencia",
+            "familia": "baseline",
+            "n": 74541,
+            "soma_observada": 61197.53999999999,
+            "soma_esperada": 90582.05915773261,
+            "mae": 2.023506194844127,
+            "rmse": 17.064577223383502,
+            "razao_observado_esperado": 0.675603321110589,
+            "spearman": null
+          },
+          {
+            "horizonte_dias": 90,
+            "fold": "final",
+            "recorte": "compra_unica_ate_corte",
+            "grupo": "recorrente",
+            "candidato": "duas_partes_logistica_C_0.01",
+            "familia": "duas_partes",
+            "n": 2304,
+            "soma_observada": 7306.629999999999,
+            "soma_esperada": 7306.81620648324,
+            "mae": 6.059975398751512,
+            "rmse": 37.078048587513386,
+            "razao_observado_esperado": 0.9999745160576126,
+            "spearman": 0.1126269002900437
+          },
+          {
+            "horizonte_dias": 90,
+            "fold": "final",
+            "recorte": "compra_unica_ate_corte",
+            "grupo": "recorrente",
+            "candidato": "baseline_frequencia",
+            "familia": "baseline",
+            "n": 2304,
+            "soma_observada": 7306.629999999999,
+            "soma_esperada": 11394.576587769665,
+            "mae": 7.859110162024933,
+            "rmse": 37.2748743954668,
+            "razao_observado_esperado": 0.6412375171397372,
+            "spearman": 0.1682766441033865
+          },
+          {
+            "horizonte_dias": 90,
+            "fold": "final",
+            "recorte": "grupo_cliente",
+            "grupo": "incidente_observado",
+            "candidato": "duas_partes_logistica_C_0.01",
+            "familia": "duas_partes",
+            "n": 76552,
+            "soma_observada": 68322.8,
+            "soma_esperada": 70021.51532374235,
+            "mae": 1.7896960454704767,
+            "rmse": 18.01145855739954,
+            "razao_observado_esperado": 0.9757400947996,
+            "spearman": 0.023214720960631846
+          },
+          {
+            "horizonte_dias": 90,
+            "fold": "final",
+            "recorte": "grupo_cliente",
+            "grupo": "incidente_observado",
+            "candidato": "baseline_frequencia",
+            "familia": "baseline",
+            "n": 76552,
+            "soma_observada": 68322.8,
+            "soma_esperada": 101581.62433226132,
+            "mae": 2.1995054020466958,
+            "rmse": 18.029743765818324,
+            "razao_observado_esperado": 0.6725901505229362,
+            "spearman": 0.03031885446295229
+          },
+          {
+            "horizonte_dias": 90,
+            "fold": "final",
+            "recorte": "grupo_cliente",
+            "grupo": "prevalente",
+            "candidato": "duas_partes_logistica_C_0.01",
+            "familia": "duas_partes",
+            "n": 293,
+            "soma_observada": 181.37,
+            "soma_esperada": 178.3139108336137,
+            "mae": 1.2083429836890145,
+            "rmse": 8.761789770624176,
+            "razao_observado_esperado": 1.0171388152057186,
+            "spearman": 0.10722078990062489
+          },
+          {
+            "horizonte_dias": 90,
+            "fold": "final",
+            "recorte": "grupo_cliente",
+            "grupo": "prevalente",
+            "candidato": "baseline_frequencia",
+            "familia": "baseline",
+            "n": 293,
+            "soma_observada": 181.37,
+            "soma_esperada": 395.0114132409381,
+            "mae": 1.928421657688733,
+            "rmse": 8.792897610541587,
+            "razao_observado_esperado": 0.45915129011569333,
+            "spearman": 0.19130528673390695
+          }
+        ],
+        "selecao": {
+          "criterio_ordenacao": "menor MAE médio nos folds de seleção",
+          "baseline_vencedor": "baseline_frequencia",
+          "modelo_duas_partes": "duas_partes_logistica_C_0.01",
+          "modelo_regressao_escolhido": "hist_gb_reg_1",
+          "medias_por_candidato": [
+            {
+              "candidato": "baseline_frequencia",
+              "familia": "baseline",
+              "folds": 3,
+              "mae_media": 2.502514522320752,
+              "rmse_media": 18.56963299703295,
+              "capture5_media": 0.1308830140983364,
+              "razao_obs_esp_media": 0.8010451672612243,
+              "spearman_media": 0.03021439670747053
+            },
+            {
+              "candidato": "baseline_media_global",
+              "familia": "baseline",
+              "folds": 3,
+              "mae_media": 2.495922250605799,
+              "rmse_media": 18.581811368764466,
+              "capture5_media": 0.05335643963780534,
+              "razao_obs_esp_media": 0.8067863487071012,
+              "spearman_media": null
+            },
+            {
+              "candidato": "baseline_rfm",
+              "familia": "baseline",
+              "folds": 3,
+              "mae_media": 2.381335355885715,
+              "rmse_media": 18.572322052766566,
+              "capture5_media": 0.07833933914920271,
+              "razao_obs_esp_media": 0.8838107898149765,
+              "spearman_media": 0.019574649188046505
+            },
+            {
+              "candidato": "baseline_ticket_historico",
+              "familia": "baseline",
+              "folds": 3,
+              "mae_media": 2.4263697868437895,
+              "rmse_media": 18.580611177412408,
+              "capture5_media": 0.07027946490751037,
+              "razao_obs_esp_media": 0.8486865748751088,
+              "spearman_media": 0.000348024403217238
+            },
+            {
+              "candidato": "duas_partes_logistica_C_0.01",
+              "familia": "duas_partes",
+              "folds": 3,
+              "mae_media": 2.3581470770982276,
+              "rmse_media": 18.558868737425104,
+              "capture5_media": 0.1799230325267026,
+              "razao_obs_esp_media": 0.9048649018304687,
+              "spearman_media": 0.02623495513621689
+            },
+            {
+              "candidato": "hist_gb_reg_1",
+              "familia": "hist_gb_reg",
+              "folds": 3,
+              "mae_media": 2.5815923822430804,
+              "rmse_media": 18.758134425214458,
+              "capture5_media": 0.10089659341567646,
+              "razao_obs_esp_media": 0.761265907850737,
+              "spearman_media": 0.01836218458093284
+            },
+            {
+              "candidato": "hist_gb_reg_2",
+              "familia": "hist_gb_reg",
+              "folds": 3,
+              "mae_media": 2.672088703004217,
+              "rmse_media": 18.884716682302045,
+              "capture5_media": 0.09770916865263775,
+              "razao_obs_esp_media": 0.7241099300718896,
+              "spearman_media": 0.018484410620244873
+            },
+            {
+              "candidato": "hist_gb_reg_3",
+              "familia": "hist_gb_reg",
+              "folds": 3,
+              "mae_media": 2.7851292822459595,
+              "rmse_media": 18.909023011137624,
+              "capture5_media": 0.08653646018754697,
+              "razao_obs_esp_media": 0.6677731065651008,
+              "spearman_media": 0.011145748111619634
+            },
+            {
+              "candidato": "hist_gb_reg_4",
+              "familia": "hist_gb_reg",
+              "folds": 3,
+              "mae_media": 2.821932691510679,
+              "rmse_media": 18.896107200580165,
+              "capture5_media": 0.09854696011040488,
+              "razao_obs_esp_media": 0.6568640200426924,
+              "spearman_media": 0.008278954874998938
+            }
+          ]
+        },
+        "final": {
+          "melhor_baseline": "baseline_frequencia",
+          "modelo_duas_partes": "duas_partes_logistica_C_0.01",
+          "modelo_regressao": "hist_gb_reg_1",
+          "metricas_duas_partes": {
+            "horizonte_dias": 90,
+            "fold": "final",
+            "tipo_fold": "final",
+            "candidato": "duas_partes_logistica_C_0.01",
+            "familia": "duas_partes",
+            "configuracao": "duas_partes_logistica_C_0.01",
+            "clientes_unicos": 76845,
+            "n_linhas": 76845,
+            "soma_observada": 68504.17,
+            "soma_esperada": 70199.82923457597,
+            "mae": 1.7874794217851102,
+            "rmse": 17.985227443474063,
+            "razao_observado_esperado": 0.9758452512909989,
+            "spearman": 0.023473835913454057
+          },
+          "metricas_melhor_baseline": {
+            "horizonte_dias": 90,
+            "fold": "final",
+            "tipo_fold": "final",
+            "candidato": "baseline_frequencia",
+            "familia": "baseline",
+            "configuracao": "alpha=50.0",
+            "clientes_unicos": 76845,
+            "n_linhas": 76845,
+            "soma_observada": 68504.17,
+            "soma_esperada": 101976.63574550227,
+            "mae": 2.1984717949532366,
+            "rmse": 18.003527334739736,
+            "razao_observado_esperado": 0.671763384810637,
+            "spearman": 0.031105160709779915
+          },
+          "metricas_regressao": {
+            "horizonte_dias": 90,
+            "fold": "final",
+            "tipo_fold": "final",
+            "candidato": "hist_gb_reg_1",
+            "familia": "hist_gb_reg",
+            "configuracao": "{\"l2_regularization\":0.0,\"learning_rate\":0.05,\"max_iter\":100,\"max_leaf_nodes\":15,\"min_samples_leaf\":40}",
+            "clientes_unicos": 76845,
+            "n_linhas": 76845,
+            "soma_observada": 68504.17,
+            "soma_esperada": 94163.34689468745,
+            "mae": 2.09324078981364,
+            "rmse": 18.076249497884067,
+            "razao_observado_esperado": 0.727503559071825,
+            "spearman": 0.020411011820946404
+          },
+          "bootstrap": {
+            "n_reamostragens": 1000,
+            "seed": 42,
+            "n_clientes": 76845,
+            "n_linhas": 76845,
+            "mae_diferenca": {
+              "n_validos": 1000,
+              "media": -0.41099840412379784,
+              "ic95_inf": -0.414644306382417,
+              "ic95_sup": -0.4073791305905313
+            },
+            "revenue_capture_5pct_diferenca": {
+              "n_validos": 1000,
+              "media": 0.032087256493375106,
+              "ic95_inf": -0.006405600299872382,
+              "ic95_sup": 0.07265004962560803
+            }
+          },
+          "adocao": {
+            "criterios": {
+              "1_capture5_selecao_melhor_qque_baseline": true,
+              "2_capture5_final_maior_e_ic_inf_maior_zero": false,
+              "3_mae_final_menor_ou_igual_baseline": true,
+              "4_razao_obs_esp_entre_0_80_e_1_25": true
+            },
+            "todos_atendidos": false,
+            "decisao": "baseline_vencedor",
+            "valores": {
+              "capture5_modelo_selecao": 0.1799230325267026,
+              "capture5_baseline_selecao": 0.1308830140983364,
+              "mae_modelo_final": 1.7874794217851102,
+              "mae_baseline_final": 2.1984717949532366,
+              "capture5_diferenca_final": 0.023895625623958416,
+              "capture5_diferenca_ic95_inf": -0.006405600299872382,
+              "razao_obs_esp_final": 0.9758452512909989
+            }
+          },
+          "calibracao_decis": [
+            {
+              "faixa": 1,
+              "n": 7685,
+              "valor_medio_observado": 0.8452049446974627,
+              "valor_medio_esperado": 0.5077676587843262,
+              "razao_observado_esperado": 1.664550567716371,
+              "valor_minimo_previsto": 0.15430607839727054,
+              "valor_maximo_previsto": 0.6160823821224587
+            },
+            {
+              "faixa": 2,
+              "n": 7684,
+              "valor_medio_observado": 0.6152824049973972,
+              "valor_medio_esperado": 0.6715499399808956,
+              "razao_observado_esperado": 0.9162124339031299,
+              "valor_minimo_previsto": 0.6161068462923107,
+              "valor_maximo_previsto": 0.711623588836205
+            },
+            {
+              "faixa": 3,
+              "n": 7685,
+              "valor_medio_observado": 0.6460312296681848,
+              "valor_medio_esperado": 0.7364355162536668,
+              "razao_observado_esperado": 0.8772407297174108,
+              "valor_minimo_previsto": 0.711625080515949,
+              "valor_maximo_previsto": 0.7576699083985987
+            },
+            {
+              "faixa": 4,
+              "n": 7684,
+              "valor_medio_observado": 0.7367360749609578,
+              "valor_medio_esperado": 0.7759642175202448,
+              "razao_observado_esperado": 0.9494459387771144,
+              "valor_minimo_previsto": 0.7576763774537157,
+              "valor_maximo_previsto": 0.7932908044951188
+            },
+            {
+              "faixa": 5,
+              "n": 7685,
+              "valor_medio_observado": 0.5246909564085882,
+              "valor_medio_esperado": 0.8113226854314278,
+              "razao_observado_esperado": 0.6467105700730891,
+              "valor_minimo_previsto": 0.7932948495215669,
+              "valor_maximo_previsto": 0.8300548469110393
+            },
+            {
+              "faixa": 6,
+              "n": 7684,
+              "valor_medio_observado": 0.6087454450806872,
+              "valor_medio_esperado": 0.850187706347196,
+              "razao_observado_esperado": 0.7160129939965167,
+              "valor_minimo_previsto": 0.8300554394549507,
+              "valor_maximo_previsto": 0.8708984466128006
+            },
+            {
+              "faixa": 7,
+              "n": 7684,
+              "valor_medio_observado": 0.6887740760020823,
+              "valor_medio_esperado": 0.8952917702783011,
+              "razao_observado_esperado": 0.7693291716375067,
+              "valor_minimo_previsto": 0.8709031775704288,
+              "valor_maximo_previsto": 0.9236485467244735
+            },
+            {
+              "faixa": 8,
+              "n": 7685,
+              "valor_medio_observado": 0.8304736499674691,
+              "valor_medio_esperado": 0.9619358667880311,
+              "razao_observado_esperado": 0.8633357780290247,
+              "valor_minimo_previsto": 0.9236761707202584,
+              "valor_maximo_previsto": 1.0063457066533807
+            },
+            {
+              "faixa": 9,
+              "n": 7684,
+              "valor_medio_observado": 1.140704060385216,
+              "valor_medio_esperado": 1.071298993309425,
+              "razao_observado_esperado": 1.0647858977832014,
+              "valor_minimo_previsto": 1.0063458758786143,
+              "valor_maximo_previsto": 1.1511539746391328
+            },
+            {
+              "faixa": 10,
+              "n": 7685,
+              "valor_medio_observado": 2.2778607677293428,
+              "valor_medio_esperado": 1.8534562539211121,
+              "razao_observado_esperado": 1.228980054376991,
+              "valor_minimo_previsto": 1.1511716124231666,
+              "valor_maximo_previsto": 81.13025537616244
+            }
+          ],
+          "aviso_corte_unico": "Teste final é um único corte mensal; não é estimativa universal de desempenho futuro."
+        }
+      },
+      "180": {
+        "horizonte_dias": 180,
+        "correlacao_freq_ticket_treino_final": -0.0033015398649543083,
+        "folds": [
+          {
+            "horizonte_dias": 180,
+            "fold": "A",
+            "tipo_fold": "selecao",
+            "treino_inicio": "2017-02-01",
+            "treino_fim": "2017-04-01",
+            "treino_cortes": [
+              "2017-02-01",
+              "2017-03-01",
+              "2017-04-01"
+            ],
+            "calibracao_inicio": "2017-05-01",
+            "calibracao_fim": "2017-06-01",
+            "calibracao_cortes": [
+              "2017-05-01",
+              "2017-06-01"
+            ],
+            "teste_corte": "2017-12-01",
+            "fim_max_desfecho_treino": "2017-09-28",
+            "fim_max_desfecho_calibracao": "2017-11-28",
+            "purga_treino_ok": true,
+            "purga_calibracao_ok": true,
+            "maturidade_ok": true,
+            "treino_linhas": 9086,
+            "treino_clientes_unicos": 5306,
+            "treino_positivos": 131,
+            "treino_prevalencia": 0.014417785604226283,
+            "calibracao_linhas": 18803,
+            "calibracao_clientes_unicos": 11172,
+            "calibracao_positivos": 287,
+            "calibracao_prevalencia": 0.01526352177843961,
+            "teste_linhas": 37883,
+            "teste_clientes_unicos": 37883,
+            "teste_positivos": 515,
+            "teste_prevalencia": 0.01359448829290183
+          },
+          {
+            "horizonte_dias": 180,
+            "fold": "B",
+            "tipo_fold": "selecao",
+            "treino_inicio": "2017-02-01",
+            "treino_fim": "2017-05-01",
+            "treino_cortes": [
+              "2017-02-01",
+              "2017-03-01",
+              "2017-04-01",
+              "2017-05-01"
+            ],
+            "calibracao_inicio": "2017-06-01",
+            "calibracao_fim": "2017-07-01",
+            "calibracao_cortes": [
+              "2017-06-01",
+              "2017-07-01"
+            ],
+            "teste_corte": "2018-02-01",
+            "fim_max_desfecho_treino": "2017-10-28",
+            "fim_max_desfecho_calibracao": "2017-12-28",
+            "purga_treino_ok": true,
+            "purga_calibracao_ok": true,
+            "maturidade_ok": true,
+            "treino_linhas": 16717,
+            "treino_clientes_unicos": 7631,
+            "treino_positivos": 242,
+            "treino_prevalencia": 0.014476281629478973,
+            "calibracao_linhas": 25446,
+            "calibracao_clientes_unicos": 14274,
+            "calibracao_positivos": 403,
+            "calibracao_prevalencia": 0.01583745971861982,
+            "teste_linhas": 50273,
+            "teste_clientes_unicos": 50273,
+            "teste_positivos": 591,
+            "teste_prevalencia": 0.01175581325960257
+          },
+          {
+            "horizonte_dias": 180,
+            "fold": "final",
+            "tipo_fold": "final",
+            "treino_inicio": "2017-02-01",
+            "treino_fim": "2017-06-01",
+            "treino_cortes": [
+              "2017-02-01",
+              "2017-03-01",
+              "2017-04-01",
+              "2017-05-01",
+              "2017-06-01"
+            ],
+            "calibracao_inicio": "2017-07-01",
+            "calibracao_fim": "2017-08-01",
+            "calibracao_cortes": [
+              "2017-07-01",
+              "2017-08-01"
+            ],
+            "teste_corte": "2018-03-01",
+            "fim_max_desfecho_treino": "2017-11-28",
+            "fim_max_desfecho_calibracao": "2018-01-28",
+            "purga_treino_ok": true,
+            "purga_calibracao_ok": true,
+            "maturidade_ok": true,
+            "treino_linhas": 27889,
+            "treino_clientes_unicos": 11172,
+            "treino_positivos": 418,
+            "treino_prevalencia": 0.014987988095664958,
+            "calibracao_linhas": 32370,
+            "calibracao_clientes_unicos": 18096,
+            "calibracao_positivos": 514,
+            "calibracao_prevalencia": 0.015878900216249613,
+            "teste_linhas": 56630,
+            "teste_clientes_unicos": 56630,
+            "teste_positivos": 670,
+            "teste_prevalencia": 0.011831184884336925
+          },
+          {
+            "horizonte_dias": 180,
+            "fold": "final",
+            "recorte": "compra_unica_ate_corte",
+            "grupo": "compra_unica",
+            "candidato": "duas_partes_baseline_rfm",
+            "familia": "duas_partes",
+            "n": 54948,
+            "soma_observada": 94216.37,
+            "soma_esperada": 112174.67039822362,
+            "mae": 3.7103211125645794,
+            "rmse": 23.27955301077707,
+            "razao_observado_esperado": 0.839907705237991,
+            "spearman": 0.012233236004052843
+          },
+          {
+            "horizonte_dias": 180,
+            "fold": "final",
+            "recorte": "compra_unica_ate_corte",
+            "grupo": "compra_unica",
+            "candidato": "baseline_rfm",
+            "familia": "baseline",
+            "n": 54948,
+            "soma_observada": 94216.37,
+            "soma_esperada": 110952.00190302604,
+            "mae": 3.68795543809199,
+            "rmse": 23.280810030679344,
+            "razao_observado_esperado": 0.8491633173265924,
+            "spearman": 0.016849396625488094
+          },
+          {
+            "horizonte_dias": 180,
+            "fold": "final",
+            "recorte": "compra_unica_ate_corte",
+            "grupo": "recorrente",
+            "candidato": "duas_partes_baseline_rfm",
+            "familia": "duas_partes",
+            "n": 1682,
+            "soma_observada": 12822.109999999999,
+            "soma_esperada": 5408.303036783864,
+            "mae": 10.53502257284298,
+            "rmse": 54.9729060613802,
+            "razao_observado_esperado": 2.370819444249351,
+            "spearman": 0.04980618243852129
+          },
+          {
+            "horizonte_dias": 180,
+            "fold": "final",
+            "recorte": "compra_unica_ate_corte",
+            "grupo": "recorrente",
+            "candidato": "baseline_rfm",
+            "familia": "baseline",
+            "n": 1682,
+            "soma_observada": 12822.109999999999,
+            "soma_esperada": 4972.602157245728,
+            "mae": 10.320522429001802,
+            "rmse": 55.063485200638475,
+            "razao_observado_esperado": 2.578551348878075,
+            "spearman": 0.06795379648959417
+          },
+          {
+            "horizonte_dias": 180,
+            "fold": "final",
+            "recorte": "grupo_cliente",
+            "grupo": "incidente_observado",
+            "candidato": "duas_partes_baseline_rfm",
+            "familia": "duas_partes",
+            "n": 56337,
+            "soma_observada": 106356.53,
+            "soma_esperada": 116857.68184719156,
+            "mae": 3.908836215484962,
+            "rmse": 24.8330489862105,
+            "razao_observado_esperado": 0.9101372568649501,
+            "spearman": 0.022325273069602174
+          },
+          {
+            "horizonte_dias": 180,
+            "fold": "final",
+            "recorte": "grupo_cliente",
+            "grupo": "incidente_observado",
+            "candidato": "baseline_rfm",
+            "familia": "baseline",
+            "n": 56337,
+            "soma_observada": 106356.53,
+            "soma_esperada": 115174.51202388656,
+            "mae": 3.8801989121191345,
+            "rmse": 24.840191463283556,
+            "razao_observado_esperado": 0.9234380778443605,
+            "spearman": 0.02814613869672962
+          },
+          {
+            "horizonte_dias": 180,
+            "fold": "final",
+            "recorte": "grupo_cliente",
+            "grupo": "prevalente",
+            "candidato": "duas_partes_baseline_rfm",
+            "familia": "duas_partes",
+            "n": 293,
+            "soma_observada": 681.95,
+            "soma_esperada": 725.2915878159167,
+            "mae": 4.718520781379127,
+            "rmse": 20.195767374058825,
+            "razao_observado_esperado": 0.9402425334251677,
+            "spearman": 0.0005853930908821912
+          },
+          {
+            "horizonte_dias": 180,
+            "fold": "final",
+            "recorte": "grupo_cliente",
+            "grupo": "prevalente",
+            "candidato": "baseline_rfm",
+            "familia": "baseline",
+            "n": 293,
+            "soma_observada": 681.95,
+            "soma_esperada": 750.0920363852001,
+            "mae": 4.799071760423252,
+            "rmse": 20.19514646147164,
+            "razao_observado_esperado": 0.9091550995347368,
+            "spearman": 0.18332464352015942
+          }
+        ],
+        "selecao": {
+          "criterio_ordenacao": "menor MAE médio nos folds de seleção",
+          "baseline_vencedor": "baseline_rfm",
+          "modelo_duas_partes": "duas_partes_baseline_rfm",
+          "modelo_regressao_escolhido": "hist_gb_reg_1",
+          "medias_por_candidato": [
+            {
+              "candidato": "baseline_frequencia",
+              "familia": "baseline",
+              "folds": 2,
+              "mae_media": 4.241076261594957,
+              "rmse_media": 25.272719478696274,
+              "capture5_media": 0.04728115700197477,
+              "razao_obs_esp_media": 0.9052542283237056,
+              "spearman_media": -0.04638738340639988
+            },
+            {
+              "candidato": "baseline_media_global",
+              "familia": "baseline",
+              "folds": 2,
+              "mae_media": 4.2393866478789874,
+              "rmse_media": 25.26862382356044,
+              "capture5_media": 0.049599220307429026,
+              "razao_obs_esp_media": 0.9056458132570814,
+              "spearman_media": null
+            },
+            {
+              "candidato": "baseline_rfm",
+              "familia": "baseline",
+              "folds": 2,
+              "mae_media": 3.9285052842046286,
+              "rmse_media": 25.264566289812592,
+              "capture5_media": 0.07087895575336409,
+              "razao_obs_esp_media": 1.0456955483451922,
+              "spearman_media": 0.018464186220031258
+            },
+            {
+              "candidato": "baseline_ticket_historico",
+              "familia": "baseline",
+              "folds": 2,
+              "mae_media": 4.116152727308721,
+              "rmse_media": 25.267036849387388,
+              "capture5_media": 0.06863022906547656,
+              "razao_obs_esp_media": 0.9562698373930048,
+              "spearman_media": -0.0008664386933927447
+            },
+            {
+              "candidato": "duas_partes_baseline_rfm",
+              "familia": "duas_partes",
+              "folds": 2,
+              "mae_media": 3.7903300925433716,
+              "rmse_media": 25.262494473960437,
+              "capture5_media": 0.11347533402563391,
+              "razao_obs_esp_media": 1.1397767384089452,
+              "spearman_media": 0.01684660815406018
+            },
+            {
+              "candidato": "hist_gb_reg_1",
+              "familia": "hist_gb_reg",
+              "folds": 2,
+              "mae_media": 6.021054568079465,
+              "rmse_media": 25.966926328658992,
+              "capture5_media": 0.06191647136008054,
+              "razao_obs_esp_media": 0.4986730592247304,
+              "spearman_media": -0.005056194114410443
+            },
+            {
+              "candidato": "hist_gb_reg_2",
+              "familia": "hist_gb_reg",
+              "folds": 2,
+              "mae_media": 6.430866982171221,
+              "rmse_media": 26.198412614784907,
+              "capture5_media": 0.05452628816336491,
+              "razao_obs_esp_media": 0.4532809505885247,
+              "spearman_media": -0.0054698203017647246
+            },
+            {
+              "candidato": "hist_gb_reg_3",
+              "familia": "hist_gb_reg",
+              "folds": 2,
+              "mae_media": 6.5648523650680035,
+              "rmse_media": 26.284778385703184,
+              "capture5_media": 0.037986766148145876,
+              "razao_obs_esp_media": 0.44517398241459116,
+              "spearman_media": -0.005631672418249314
+            },
+            {
+              "candidato": "hist_gb_reg_4",
+              "familia": "hist_gb_reg",
+              "folds": 2,
+              "mae_media": 6.783556394684696,
+              "rmse_media": 26.306130601554695,
+              "capture5_media": 0.04253726211305563,
+              "razao_obs_esp_media": 0.43248325882259575,
+              "spearman_media": -0.007613301706034455
+            }
+          ]
+        },
+        "final": {
+          "melhor_baseline": "baseline_rfm",
+          "modelo_duas_partes": "duas_partes_baseline_rfm",
+          "modelo_regressao": "hist_gb_reg_1",
+          "metricas_duas_partes": {
+            "horizonte_dias": 180,
+            "fold": "final",
+            "tipo_fold": "final",
+            "candidato": "duas_partes_baseline_rfm",
+            "familia": "duas_partes",
+            "configuracao": "duas_partes_baseline_rfm",
+            "clientes_unicos": 56630,
+            "n_linhas": 56630,
+            "soma_observada": 107038.48,
+            "soma_esperada": 117582.9734350075,
+            "mae": 3.913025471670853,
+            "rmse": 24.811286657937206,
+            "razao_observado_esperado": 0.9103229564029026,
+            "spearman": 0.022357494739266445
+          },
+          "metricas_melhor_baseline": {
+            "horizonte_dias": 180,
+            "fold": "final",
+            "tipo_fold": "final",
+            "candidato": "baseline_rfm",
+            "familia": "baseline",
+            "configuracao": "alpha=50.0",
+            "clientes_unicos": 56630,
+            "n_linhas": 56630,
+            "soma_observada": 107038.48,
+            "soma_esperada": 115924.60406027178,
+            "mae": 3.8849531014984935,
+            "rmse": 24.818395801993102,
+            "razao_observado_esperado": 0.9233456596008583,
+            "spearman": 0.0282550914204977
+          },
+          "metricas_regressao": {
+            "horizonte_dias": 180,
+            "fold": "final",
+            "tipo_fold": "final",
+            "candidato": "hist_gb_reg_1",
+            "familia": "hist_gb_reg",
+            "configuracao": "{\"l2_regularization\":0.0,\"learning_rate\":0.05,\"max_iter\":100,\"max_leaf_nodes\":15,\"min_samples_leaf\":40}",
+            "clientes_unicos": 56630,
+            "n_linhas": 56630,
+            "soma_observada": 107038.48,
+            "soma_esperada": 155979.24099487875,
+            "mae": 4.570150385584401,
+            "rmse": 25.049476704970864,
+            "razao_observado_esperado": 0.6862354202859237,
+            "spearman": 0.014998934785935373
+          },
+          "bootstrap": {
+            "n_reamostragens": 1000,
+            "seed": 42,
+            "n_clientes": 56630,
+            "n_linhas": 56630,
+            "mae_diferenca": {
+              "n_validos": 1000,
+              "media": 0.02806995104286413,
+              "ic95_inf": 0.026159134986476706,
+              "ic95_sup": 0.029965006318352205
+            },
+            "revenue_capture_5pct_diferenca": {
+              "n_validos": 1000,
+              "media": 5.400245736424408e-05,
+              "ic95_inf": -0.03361292045568552,
+              "ic95_sup": 0.03391474830176279
+            }
+          },
+          "adocao": {
+            "criterios": {
+              "1_capture5_selecao_melhor_qque_baseline": true,
+              "2_capture5_final_maior_e_ic_inf_maior_zero": false,
+              "3_mae_final_menor_ou_igual_baseline": false,
+              "4_razao_obs_esp_entre_0_80_e_1_25": true
+            },
+            "todos_atendidos": false,
+            "decisao": "baseline_vencedor",
+            "valores": {
+              "capture5_modelo_selecao": 0.11347533402563391,
+              "capture5_baseline_selecao": 0.07087895575336409,
+              "mae_modelo_final": 3.913025471670853,
+              "mae_baseline_final": 3.8849531014984935,
+              "capture5_diferenca_final": 0.001430420162917112,
+              "capture5_diferenca_ic95_inf": -0.03361292045568552,
+              "razao_obs_esp_final": 0.9103229564029026
+            }
+          },
+          "calibracao_decis": [
+            {
+              "faixa": 1,
+              "n": 5724,
+              "valor_medio_observado": 1.105232354996506,
+              "valor_medio_esperado": 1.6944995536793086,
+              "razao_observado_esperado": 0.6522470617337655,
+              "valor_minimo_previsto": 1.6892022999748053,
+              "valor_maximo_previsto": 1.6971356869946228
+            },
+            {
+              "faixa": 2,
+              "n": 5605,
+              "valor_medio_observado": 1.4806922390722568,
+              "valor_medio_esperado": 1.6997055711557072,
+              "razao_observado_esperado": 0.8711463115729312,
+              "valor_minimo_previsto": 1.6971402333482162,
+              "valor_maximo_previsto": 1.7023412618586296
+            },
+            {
+              "faixa": 3,
+              "n": 5674,
+              "valor_medio_observado": 0.8854458935495242,
+              "valor_medio_esperado": 1.7049953087463223,
+              "razao_observado_esperado": 0.5193245336261891,
+              "valor_minimo_previsto": 1.702343535035426,
+              "valor_maximo_previsto": 1.7087288886568206
+            },
+            {
+              "faixa": 4,
+              "n": 5708,
+              "valor_medio_observado": 1.7354309740714786,
+              "valor_medio_esperado": 1.7125524990683876,
+              "razao_observado_esperado": 1.013359283885041,
+              "valor_minimo_previsto": 1.7087470740711925,
+              "valor_maximo_previsto": 1.7164804215329177
+            },
+            {
+              "faixa": 5,
+              "n": 5604,
+              "valor_medio_observado": 2.4188918629550322,
+              "valor_medio_esperado": 1.7249155531079001,
+              "razao_observado_esperado": 1.402324802855854,
+              "valor_minimo_previsto": 1.716575894958371,
+              "valor_maximo_previsto": 1.7346521968442132
+            },
+            {
+              "faixa": 6,
+              "n": 5663,
+              "valor_medio_observado": 1.6274147978103481,
+              "valor_medio_esperado": 1.8182606988529066,
+              "razao_observado_esperado": 0.8950393080799919,
+              "valor_minimo_previsto": 1.73465447002101,
+              "valor_maximo_previsto": 2.43151135939231
+            },
+            {
+              "faixa": 7,
+              "n": 5691,
+              "valor_medio_observado": 1.9870549991214197,
+              "valor_medio_esperado": 2.5007347576922303,
+              "razao_observado_esperado": 0.7945884676530617,
+              "valor_minimo_previsto": 2.4316059641243744,
+              "valor_maximo_previsto": 2.5298933085104247
+            },
+            {
+              "faixa": 8,
+              "n": 5712,
+              "valor_medio_observado": 1.6122584033613447,
+              "valor_medio_esperado": 2.5369529878746766,
+              "razao_observado_esperado": 0.6355097674521784,
+              "valor_minimo_previsto": 2.529895002784338,
+              "valor_maximo_previsto": 2.544806307490169
+            },
+            {
+              "faixa": 9,
+              "n": 5605,
+              "valor_medio_observado": 2.376055307760928,
+              "valor_medio_esperado": 2.554887069820676,
+              "razao_observado_esperado": 0.9300040443383277,
+              "valor_minimo_previsto": 2.5448086816199926,
+              "valor_maximo_previsto": 2.5681872874856784
+            },
+            {
+              "faixa": 10,
+              "n": 5644,
+              "valor_medio_observado": 3.6988182140326007,
+              "valor_medio_esperado": 2.8173775904638902,
+              "razao_observado_esperado": 1.312858534316509,
+              "valor_minimo_previsto": 2.568251669894361,
+              "valor_maximo_previsto": 7.067184190416781
+            }
+          ],
+          "aviso_corte_unico": "Teste final é um único corte mensal; não é estimativa universal de desempenho futuro."
+        }
+      }
+    },
+    "artefatos_agregados": [
+      "artifacts/fase3_metricas.csv",
+      "artifacts/fase3_lift_orcamento.csv",
+      "artifacts/fase3_calibracao.csv",
+      "artifacts/fase3_bootstrap.csv",
+      "artifacts/fase3_folds.csv",
+      "artifacts/fase3_recortes.csv",
+      "artifacts/fase3_resumo.json"
+    ],
+    "predicoes_individuais": "nenhuma predição individual foi gravada",
+    "checagem_privacidade": {
+      "artefatos_agregados_sem_token_32_hex": true,
+      "artefatos_csv_sem_colunas_id_individual": true,
+      "dados_brutos_ou_snapshots_versionados": false,
+      "predicoes_individuais_gravadas": false
+    },
+    "commit_realizado": false,
+    "push_realizado": false,
+    "fase4_iniciada": false,
+    "comandos_executados": [
+      {
+        "comando": "python scripts/executar_fase3.py",
+        "codigo_saida": 0,
+        "resultado": "horizontes 90 e 180 avaliados separadamente; artefatos agregados gerados; teste final intocado para escolha"
+      },
+      {
+        "comando": "pytest -q",
+        "codigo_saida": 0,
+        "resultado": "101 testes aprovados, 0 falhos"
+      },
+      {
+        "comando": "ruff check .",
+        "codigo_saida": 0,
+        "resultado": "All checks passed!"
+      }
+    ],
+    "duracao_script_segundos": 58.2,
+    "testes": {
+      "novos": 10,
+      "total": 101,
+      "aprovados": 101,
       "falhos": 0,
       "nao_executados": 0,
       "comando": "pytest -q",

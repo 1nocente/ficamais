@@ -16,11 +16,12 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+from scipy.stats import spearmanr
 from sklearn.base import BaseEstimator, TransformerMixin
 from sklearn.compose import ColumnTransformer
-from sklearn.ensemble import HistGradientBoostingClassifier
+from sklearn.ensemble import HistGradientBoostingClassifier, HistGradientBoostingRegressor
 from sklearn.impute import SimpleImputer
-from sklearn.linear_model import LogisticRegression
+from sklearn.linear_model import LogisticRegression, Ridge
 from sklearn.metrics import average_precision_score, roc_auc_score
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import FunctionTransformer, StandardScaler
@@ -35,6 +36,9 @@ TOP_FRACOES = (0.01, 0.05, 0.10)
 N_BOOTSTRAP = 1000
 LIMITES_RAZAO_CALIBRACAO = (0.80, 1.25)
 N_DECIS_CALIBRACAO = 10
+
+# Fase 3: target = valor futuro esperado (soma de valor_pago em (corte, corte + horizonte])
+ALVO_VALOR = "valor_futuro_esperado"
 
 ID_CLIENTE = "customer_unique_id"
 ALVO = "rotulo_recompra"
@@ -510,6 +514,14 @@ def classificar_grupo_baseline(df: pd.DataFrame, nome_grupo: str) -> np.ndarray:
         return _faixa_frequencia(df["pedidos_historico"])
     if nome_grupo == "rfm":
         return classificar_segmento_rfm(df).to_numpy()
+    if nome_grupo == "ticket_historico":
+        # Faixas de ticket_medio_mercadoria
+        ticket = pd.to_numeric(df["ticket_medio_mercadoria"], errors="coerce")
+        return np.select(
+            [ticket.isna(), ticket <= 50, ticket <= 150, ticket <= 300],
+            ["__desconhecida__", "0-50", "51-150", "151-300"],
+            default=">300",
+        )
     raise ValueError(f"grupo de baseline inválido: {nome_grupo}")
 
 
@@ -957,4 +969,720 @@ def resumo_particao(df: pd.DataFrame) -> dict:
         "clientes_unicos": int(df[ID_CLIENTE].nunique()),
         "positivos": int(y.sum()),
         "prevalencia": float(y.mean()) if len(y) else float("nan"),
+    }
+
+
+# ===================== FASE 3: VALOR FUTURO ESPERADO =====================
+
+# Candidatos de regressão direta (máx 4 no total por horizonte)
+# Mantemos apenas HistGradientBoostingRegressor (4 configs) - Ridge removido por escala absurda não corrigível
+CANDIDATOS_HIST_GB_REG = tuple(
+    {
+        "nome": f"hist_gb_reg_{indice}",
+        "familia": "hist_gb_reg",
+        "configuracao": config,
+    }
+    for indice, config in enumerate(
+        (
+            {
+                "max_iter": 100,
+                "learning_rate": 0.05,
+                "max_leaf_nodes": 15,
+                "min_samples_leaf": 40,
+                "l2_regularization": 0.0,
+            },
+            {
+                "max_iter": 200,
+                "learning_rate": 0.05,
+                "max_leaf_nodes": 15,
+                "min_samples_leaf": 40,
+                "l2_regularization": 0.0,
+            },
+            {
+                "max_iter": 100,
+                "learning_rate": 0.10,
+                "max_leaf_nodes": 31,
+                "min_samples_leaf": 60,
+                "l2_regularization": 1.0,
+            },
+            {
+                "max_iter": 200,
+                "learning_rate": 0.05,
+                "max_leaf_nodes": 31,
+                "min_samples_leaf": 60,
+                "l2_regularization": 1.0,
+            },
+        ),
+        start=1,
+    )
+)
+
+CANDIDATOS_REGRESSAO_DIRETA = CANDIDATOS_HIST_GB_REG
+
+
+def carregar_snapshots_para_valor(
+    horizonte: int,
+    base_dir: str | Path = "data/processed/fase1/principal",
+) -> dict[pd.Timestamp, pd.DataFrame]:
+    """Carrega snapshots principais da Fase 1 para valor futuro (inclui valor_pago_historico).
+
+    Adiciona coluna 'valor_pago_historico' que já vem nos snapshots.
+    """
+    diretorio = Path(base_dir)
+    padrao = f"snapshot_*_h{horizonte}.csv.gz"
+    colunas = [
+        ID_CLIENTE,
+        ALVO,
+        "janela_completa",
+        "valor_pago_historico",
+        *COLUNAS_FEATURES,
+    ]
+    snapshots: dict[pd.Timestamp, pd.DataFrame] = {}
+    for caminho in sorted(diretorio.glob(padrao)):
+        data_txt = caminho.name.removeprefix("snapshot_").removesuffix(f"_h{horizonte}.csv.gz")
+        corte = pd.Timestamp(data_txt)
+        df = pd.read_csv(caminho, usecols=colunas)
+        df[COLUNA_CORTE] = corte
+        snapshots[corte] = df
+    if not snapshots:
+        raise FileNotFoundError(f"nenhum snapshot encontrado em {diretorio} para h={horizonte}")
+    return snapshots
+
+
+def derivar_target_valor_futuro(
+    fatop: pd.DataFrame,
+    horizonte: int,
+    elegibilidade: str = "principal",
+) -> pd.DataFrame:
+    """Deriva o target de valor futuro: soma de valor_pago e CONTAGEM de pedidos em (corte, corte + horizonte].
+
+    Usa elegibilidade principal (status != canceled/unavailable).
+    Retorna DataFrame com customer_unique_id, data_corte, valor_futuro_esperado, n_pedidos_futuro.
+
+    IMPORTANTE: Sem vazamento - só usa pedidos futuros em [corte, corte+horizonte].
+    """
+    from .preparacao import STATUS_NAO_ELEGIVEIS
+
+    if elegibilidade == "principal":
+        mask = ~fatop["order_status"].isin(STATUS_NAO_ELEGIVEIS)
+    else:
+        raise ValueError(f"elegibilidade {elegibilidade} não implementada para Fase 3")
+
+    # O fato já tem coluna valor_pago
+    fatop_elegivel = fatop[mask].copy()
+    if fatop_elegivel.empty:
+        return pd.DataFrame(columns=[ID_CLIENTE, "data_corte", ALVO_VALOR, "n_pedidos_futuro"])
+
+    # Para cada corte nos snapshots principais, soma valor_pago e conta pedidos na janela futura
+    from .snapshots import DATA_FIM_OBSERVACAO, cortes_mensais
+
+    cortes = cortes_mensais()
+    resultados = []
+
+    for corte in cortes:
+        fim_janela = corte + pd.Timedelta(days=horizonte)
+        fim_efetivo = min(fim_janela, DATA_FIM_OBSERVACAO)
+        janela_completa = fim_janela <= DATA_FIM_OBSERVACAO
+
+        if not janela_completa:
+            continue  # Só snapshots maduros
+
+        # Pedidos futuros elegíveis em [corte, corte+horizonte)
+        futuro = fatop_elegivel[
+            (fatop_elegivel["order_purchase_timestamp"] >= corte)
+            & (fatop_elegivel["order_purchase_timestamp"] < fim_efetivo)
+        ].copy()
+
+        if futuro.empty:
+            continue
+
+        # Deriva valor futuro e contagem de pedidos no alvo futuro
+        soma_valor = (
+            futuro.groupby("customer_unique_id", as_index=False).agg(
+                valor_futuro_esperado=("valor_pago", "sum"),
+                n_pedidos_futuro=("order_id", "size")
+            )
+        )
+        soma_valor["data_corte"] = corte
+        resultados.append(soma_valor)
+
+    if not resultados:
+        return pd.DataFrame(columns=[ID_CLIENTE, "data_corte", ALVO_VALOR, "n_pedidos_futuro"])
+
+    return pd.concat(resultados, ignore_index=True)
+
+
+def montar_folds_dados_valor(
+    snapshots: dict[pd.Timestamp, pd.DataFrame],
+    fatop: pd.DataFrame,
+    horizonte: int,
+) -> dict[str, dict[str, pd.DataFrame]]:
+    """Monta folds para Fase 3 juntando target de valor futuro aos snapshots.
+
+    Reusa FOLDS_TEMPORAIS exatos da Fase 2.
+    Inclui n_pedidos_futuro: contagem de pedidos elegíveis em (corte, corte + horizonte].
+    """
+    validar_folds(horizonte)
+    definicao = FOLDS_TEMPORAIS[horizonte]
+    folds = list(definicao["selecao"]) + [definicao["final"]]
+
+    # Deriva target de valor futuro e contagem de pedidos no alvo
+    target_valor = derivar_target_valor_futuro(fatop, horizonte)
+
+    resultado: dict[str, dict[str, pd.DataFrame]] = {}
+    for fold in folds:
+        treino_cortes = cortes_intervalo(*fold["treino"])
+        cal_cortes = cortes_intervalo(*fold["calibracao"])
+        teste_corte = pd.Timestamp(fold["teste"])
+
+        # Monta partições base (sem target de valor)
+        treino_base = montar_particao(snapshots, treino_cortes, horizonte)
+        cal_base = montar_particao(snapshots, cal_cortes, horizonte)
+        teste_base = montar_particao(snapshots, [teste_corte], horizonte)
+
+        # Junta target de valor e contagem de pedidos futuros
+        for nome_part, base in [("treino", treino_base), ("calibracao", cal_base), ("teste", teste_base)]:
+            base = base.merge(
+                target_valor,
+                on=[ID_CLIENTE, "data_corte"],
+                how="left"
+            )
+            base[ALVO_VALOR] = base[ALVO_VALOR].fillna(0.0).astype(float)
+            base["n_pedidos_futuro"] = base["n_pedidos_futuro"].fillna(0).astype(int)
+            if nome_part == "treino":
+                treino_base = base
+            elif nome_part == "calibracao":
+                cal_base = base
+            else:
+                teste_base = base
+
+        resultado[fold["fold"]] = {
+            "treino": treino_base,
+            "calibracao": cal_base,
+            "teste": teste_base,
+        }
+    return resultado
+
+
+# --- Baselines para Fase 3 ---
+
+class BaselineValorConstante:
+    """Baseline constante: média global do valor futuro no treino."""
+
+    def fit(self, df: pd.DataFrame):
+        self.media_global_ = float(df[ALVO_VALOR].mean())
+        return self
+
+    def predict(self, df: pd.DataFrame) -> np.ndarray:
+        return np.full(len(df), self.media_global_, dtype=float)
+
+
+class BaselineValorSuavizado:
+    """Baseline por grupo com suavização (alpha=50) para média global.
+
+    Média do grupo g: (soma_g + alpha * media_global) / (n_g + alpha).
+    Grupo ausente no treino recebe media_global.
+    """
+
+    def __init__(self, nome_grupo: str, alpha: float = ALPHA_SUAVIZACAO):
+        self.nome_grupo = nome_grupo
+        self.alpha = float(alpha)
+
+    def fit(self, df: pd.DataFrame):
+        y = df[ALVO_VALOR].astype(float).to_numpy()
+        self.media_global_ = float(y.mean())
+        grupos = classificar_grupo_baseline_valor(df, self.nome_grupo)
+        resumo = (
+            pd.DataFrame({"grupo": grupos, "y": y})
+            .groupby("grupo")["y"]
+            .agg(["size", "sum"])
+        )
+        self.medias_ = {
+            str(grupo): float((linha["sum"] + self.alpha * self.media_global_) / (linha["size"] + self.alpha))
+            for grupo, linha in resumo.iterrows()
+        }
+        self.grupos_treino_ = set(self.medias_.keys())
+        return self
+
+    def predict(self, df: pd.DataFrame) -> np.ndarray:
+        grupos = classificar_grupo_baseline_valor(df, self.nome_grupo)
+        return np.asarray(
+            [self.medias_.get(str(g), self.media_global_) for g in grupos],
+            dtype=float,
+        )
+
+
+class BaselineTicketHistorico:
+    """Baseline ticket histórico com shrinkage para média global × taxa de recompra do treino.
+
+    Fórmula: ticket_shrink = (ticket_medio_mercadoria + alpha * ticket_global_treino) / (1 + alpha)
+    Previsão = ticket_shrink * taxa_recompra_treino * n_pedidos_condicional_treino
+
+    Onde:
+    - ticket_global_treino: ticket médio dos clientes que recompraram no treino
+    - taxa_recompra_treino: proporção de clientes com valor_futuro > 0 no treino
+    - n_pedidos_condicional_treino: média de pedidos_historico entre recompradores no treino
+    """
+
+    def __init__(self, alpha: float = ALPHA_SUAVIZACAO):
+        self.alpha = float(alpha)
+
+    def fit(self, df: pd.DataFrame):
+        # Taxa de recompra no treino (proporção de clientes com valor_futuro > 0)
+        self.taxa_recompra_treino_ = float((df[ALVO_VALOR] > 0).mean())
+
+        # Ticket médio global dos clientes que recompraram no treino
+        treino_pos = df[df[ALVO_VALOR] > 0]
+        if len(treino_pos) > 0:
+            self.ticket_global_ = float(treino_pos["ticket_medio_mercadoria"].mean())
+        else:
+            self.ticket_global_ = float(df["ticket_medio_mercadoria"].mean())
+
+        # Número médio de pedidos condicional à recompra (no treino)
+        if len(treino_pos) > 0 and "pedidos_historico" in treino_pos.columns:
+            self.n_pedidos_condicional_ = float(treino_pos["pedidos_historico"].mean())
+        else:
+            self.n_pedidos_condicional_ = 1.0
+
+        # Para fallback: média global do valor futuro no treino
+        self.media_global_valor_ = float(df[ALVO_VALOR].mean())
+        return self
+
+    def predict(self, df: pd.DataFrame) -> np.ndarray:
+        ticket_cliente = pd.to_numeric(df["ticket_medio_mercadoria"], errors="coerce").to_numpy()
+        # Shrinkage do ticket individual para o global dos recompradores do treino
+        ticket_shrink = (ticket_cliente + self.alpha * self.ticket_global_) / (1.0 + self.alpha)
+        ticket_shrink = np.nan_to_num(ticket_shrink, nan=self.ticket_global_)
+        # Previsão = ticket_shrink * taxa_recompra * n_pedidos_condicional
+        return ticket_shrink * self.taxa_recompra_treino_ * self.n_pedidos_condicional_
+
+
+def treinar_baselines_valor(treino: pd.DataFrame) -> dict[str, object]:
+    """Ajusta os 4 baselines obrigatórios de valor somente no treino."""
+    return {
+        "baseline_media_global": BaselineValorConstante().fit(treino),
+        "baseline_rfm": BaselineValorSuavizado("rfm").fit(treino),
+        "baseline_frequencia": BaselineValorSuavizado("frequencia").fit(treino),
+        "baseline_ticket_historico": BaselineTicketHistorico().fit(treino),
+    }
+
+
+def classificar_grupo_baseline_valor(df: pd.DataFrame, nome_grupo: str) -> np.ndarray:
+    """Grupos para baselines de valor."""
+    if nome_grupo == "recencia":
+        return _faixa_recencia(df["recencia_dias"])
+    if nome_grupo == "frequencia":
+        return _faixa_frequencia(df["pedidos_historico"])
+    if nome_grupo == "rfm":
+        return classificar_segmento_rfm(df).to_numpy()
+    if nome_grupo == "ticket_historico":
+        # Faixas de ticket_medio_mercadoria
+        ticket = pd.to_numeric(df["ticket_medio_mercadoria"], errors="coerce")
+        return np.select(
+            [ticket.isna(), ticket <= 50, ticket <= 150, ticket <= 300],
+            ["__desconhecida__", "0-50", "51-150", "151-300"],
+            default=">300",
+        )
+    raise ValueError(f"grupo de baseline inválido para valor: {nome_grupo}")
+
+
+# --- Modelo duas-partes (Phase 2 prob × condicional spend com shrinkage) ---
+
+def treinar_gasto_condicional(
+    treino: pd.DataFrame,
+    alpha: float = ALPHA_SUAVIZACAO,
+) -> dict:
+    """Treina modelo de gasto condicional com shrinkage.
+
+    Retorna dict com:
+    - media_global: média global do valor condicional à recompra
+    - por_grupo: médias condicionais por grupo RFM com shrinkage
+    - n_pedidos_condicional_medio: MÉDIA da CONTAGEM de pedidos_futuro entre reconprimidores no treino
+    - ticket_medio_global_condicional: ticket médio global condicional à recompra
+    - correlacao_freq_ticket: correlação entre frequência e ticket médio (teste independência)
+
+    A fórmula do ticket com shrinkage:
+      ticket_shrink = (ticket_cliente + alpha * ticket_global) / (1 + alpha)
+      onde alpha = 50.0
+
+    Previsão duas-partes:
+      valor_esperado = p(recompra) × ticket_shrink × n_pedidos_condicional_medio
+    """
+    # Só clientes que recompraram (valor > 0)
+    treino_pos = treino[treino[ALVO_VALOR] > 0].copy()
+    if len(treino_pos) == 0:
+        return {
+            "media_global": float(treino[ALVO_VALOR].mean()),
+            "por_grupo": {},
+            "n_pedidos_condicional_medio": 1.0,
+            "ticket_medio_global_condicional": float(treino["ticket_medio_mercadoria"].mean()),
+            "correlacao_freq_ticket": 0.0,
+        }
+
+    y_pos = treino_pos[ALVO_VALOR].astype(float).to_numpy()
+    media_global = float(y_pos.mean())
+
+    # Teste de independência: correlação entre frequência (pedidos_historico) e ticket médio
+    # entre os recompridores do treino
+    freq = pd.to_numeric(treino_pos["pedidos_historico"], errors="coerce").to_numpy()
+    ticket = pd.to_numeric(treino_pos["ticket_medio_mercadoria"], errors="coerce").to_numpy()
+    mask_validos = np.isfinite(freq) & np.isfinite(ticket)
+    if mask_validos.sum() > 1:
+        correlacao = float(np.corrcoef(freq[mask_validos], ticket[mask_validos])[0, 1])
+    else:
+        correlacao = 0.0
+
+    grupos = classificar_segmento_rfm(treino_pos).to_numpy()
+
+    resumo = (
+        pd.DataFrame({"grupo": grupos, "y": y_pos})
+        .groupby("grupo")["y"]
+        .agg(["size", "sum"])
+    )
+    medias_por_grupo = {
+        str(grupo): float((linha["sum"] + alpha * media_global) / (linha["size"] + alpha))
+        for grupo, linha in resumo.iterrows()
+    }
+
+    # Número médio de pedidos futuros dado recompra: média de n_pedidos_futuro entre recompridores
+    if "n_pedidos_futuro" in treino_pos.columns:
+        n_pedidos_condicional = float(treino_pos["n_pedidos_futuro"].mean())
+    else:
+        n_pedidos_condicional = 1.0
+
+    # Ticket médio global condicional à recompra
+    ticket_medio_condicional = float(treino_pos["ticket_medio_mercadoria"].mean()) if "ticket_medio_mercadoria" in treino_pos.columns else float(treino["ticket_medio_mercadoria"].mean())
+
+    return {
+        "media_global": media_global,
+        "por_grupo": medias_por_grupo,
+        "n_pedidos_condicional_medio": n_pedidos_condicional,
+        "ticket_medio_global_condicional": ticket_medio_condicional,
+        "correlacao_freq_ticket": correlacao,
+    }
+
+
+def prever_modelo_duas_partes(
+    df: pd.DataFrame,
+    prob_recompra: np.ndarray,
+    gasto_condicional: dict,
+) -> np.ndarray:
+    """Previsão duas-partes: p(recompra) × ticket_shrinkage × n_pedidos_futuro.
+
+    Fórmula: valor_esperado = p(recompra) × ticket_shrink × n_pedidos_condicional_medio
+
+    Onde:
+    - ticket_shrink = (ticket_cliente + alpha × ticket_global) / (1 + alpha)
+    - ticket_global = ticket médio dos recompridores no treino
+    - alpha = 50.0 (parâmetro de shrinkage)
+    - n_pedidos_condicional_medio = média de pedidos futuros entre recompridores no treino
+    """
+    ticket_cliente = pd.to_numeric(df["ticket_medio_mercadoria"], errors="coerce").to_numpy()
+    ticket_global = gasto_condicional.get("ticket_medio_global_condicional", 0.0)
+    n_pedidos = gasto_condicional.get("n_pedidos_condicional_medio", 1.0)
+
+    # Shrinkage do ticket individual para o global condicional
+    ticket_shrink = (ticket_cliente + ALPHA_SUAVIZACAO * ticket_global) / (1.0 + ALPHA_SUAVIZACAO)
+    ticket_shrink = np.nan_to_num(ticket_shrink, nan=ticket_global)
+
+    # Valor condicional esperado = ticket_shrink × n_pedidos_condicional
+    valor_condicional = ticket_shrink * n_pedidos
+
+    # Valor futuro esperado = p(recompra) × E[valor | recompra]
+    return prob_recompra * valor_condicional
+
+
+# --- Regressão direta ---
+
+def criar_modelo_ridge(alpha: float) -> Pipeline:
+    """Ridge regression em log1p(valor) + Duan smearing."""
+    return Pipeline(
+        [
+            ("preprocessamento", construir_preprocessador()),
+            (
+                "modelo",
+                Ridge(
+                    alpha=float(alpha),
+                    random_state=SEED,
+                ),
+            ),
+        ]
+    )
+
+
+def criar_modelo_hist_gb_reg(configuracao: dict) -> Pipeline:
+    """HistGradientBoostingRegressor com grade pré-declarada."""
+    parametros = dict(configuracao)
+    return Pipeline(
+        [
+            ("preprocessamento", construir_preprocessador()),
+            (
+                "modelo",
+                HistGradientBoostingRegressor(
+                    random_state=SEED,
+                    early_stopping=False,
+                    **parametros,
+                ),
+            ),
+        ]
+    )
+
+
+def criar_modelo_regressao(candidato: dict) -> Pipeline:
+    """Instancia candidato de regressão direta."""
+    if candidato["familia"] == "ridge":
+        return criar_modelo_ridge(candidato["configuracao"]["alpha"])
+    if candidato["familia"] == "hist_gb_reg":
+        return criar_modelo_hist_gb_reg(candidato["configuracao"])
+    raise ValueError(f"família de regressão inválida: {candidato['familia']}")
+
+
+def _duan_smearing(y_true: np.ndarray, y_pred_log: np.ndarray) -> np.ndarray:
+    """Correção de Duan para retransformação de log(1+y).
+
+    Fator = mean(y_true / expm1(y_pred_log)) para retransformação não-viés.
+    """
+    # Previsões no espaço log1p -> expm1 para voltar à escala original
+    y_pred_bruto = np.expm1(y_pred_log)
+    # Evita divisão por zero
+    y_pred_bruto = np.clip(y_pred_bruto, 1e-10, None)
+    # Fator de smearing Duan: média de y_true / y_pred_bruto
+    fator = np.mean(y_true / y_pred_bruto)
+    # Previsão corrigida
+    return y_pred_bruto * fator
+
+
+# --- Métricas para valor ---
+
+def calcular_metricas_valor(
+    y_true: Sequence[float] | np.ndarray,
+    y_pred: Sequence[float] | np.ndarray,
+) -> dict:
+    """Métricas para valor: MAE, RMSE, O/E global, Spearman."""
+    y = np.asarray(y_true, dtype=float)
+    p = np.asarray(y_pred, dtype=float)
+    if len(y) != len(p) or len(y) == 0:
+        raise ValueError("y_true e y_pred devem ter o mesmo tamanho positivo")
+
+    n = len(y)
+    mae = float(np.mean(np.abs(y - p)))
+    rmse = float(np.sqrt(np.mean((y - p) ** 2)))
+    soma_obs = float(y.sum())
+    soma_esp = float(p.sum())
+    razao_obs_esp = float(soma_obs / soma_esp) if soma_esp > 0 else float("nan")
+
+    # Spearman rank correlation
+    rho, _ = spearmanr(y, p)
+    spearman = float(rho) if np.isfinite(rho) else float("nan")
+
+    return {
+        "n_linhas": n,
+        "soma_observada": soma_obs,
+        "soma_esperada": soma_esp,
+        "mae": mae,
+        "rmse": rmse,
+        "razao_observado_esperado": razao_obs_esp,
+        "spearman": spearman,
+    }
+
+
+def metricas_orcamento_valor(
+    y_true: Sequence[float] | np.ndarray,
+    y_pred: Sequence[float] | np.ndarray,
+    fracoes: Sequence[float] = TOP_FRACOES,
+) -> list[dict]:
+    """Revenue capture nos top k% ordenados por valor previsto.
+
+    Capture = soma dos y_true no top / soma total de y_true.
+    """
+    y = np.asarray(y_true, dtype=float)
+    p = np.asarray(y_pred, dtype=float)
+    if len(y) != len(p) or len(y) == 0:
+        raise ValueError("y_true e y_pred devem ter o mesmo tamanho positivo")
+
+    n = len(y)
+    soma_total = float(y.sum())
+    ordem = np.argsort(-p, kind="stable")
+    linhas: list[dict] = []
+
+    for fracao in fracoes:
+        if fracao <= 0.0 or fracao > 1.0:
+            raise ValueError("fração de orçamento deve estar em (0, 1]")
+        k = min(n, max(1, math.ceil(fracao * n)))
+        selecionados = y[ordem[:k]]
+        soma_top = float(selecionados.sum())
+        capture = soma_top / soma_total if soma_total > 0 else float("nan")
+        linhas.append(
+            {
+                "orcamento": float(fracao),
+                "n_contatados": k,
+                "soma_valor_top": soma_top,
+                "soma_valor_total": soma_total,
+                "revenue_capture": float(capture),
+                "limiar": float(p[ordem[k - 1]]),
+            }
+        )
+    return linhas
+
+
+def tabela_calibracao_decis_valor(
+    y_true: Sequence[float] | np.ndarray,
+    y_pred: Sequence[float] | np.ndarray,
+    n_faixas: int = N_DECIS_CALIBRACAO,
+) -> list[dict]:
+    """Faixas por decis de valor previsto (ou menos por empates).
+
+    Reporta média observada em reais vs média prevista em reais e O/E por faixa.
+    """
+    y = np.asarray(y_true, dtype=float)
+    p = np.asarray(y_pred, dtype=float)
+    if len(y) != len(p) or len(y) == 0:
+        raise ValueError("y_true e y_pred devem ter o mesmo tamanho positivo")
+    if n_faixas <= 0:
+        raise ValueError("n_faixas deve ser positivo")
+
+    q = min(n_faixas, len(np.unique(p)))
+    if q <= 1:
+        grupos = np.zeros(len(p), dtype=int)
+    else:
+        grupos = pd.qcut(p, q=q, labels=False, duplicates="drop")
+        grupos = np.asarray(grupos, dtype=int)
+
+    linhas: list[dict] = []
+    for indice in sorted(np.unique(grupos).tolist()):
+        mascara = grupos == indice
+        y_faixa = y[mascara]
+        p_faixa = p[mascara]
+        n = int(mascara.sum())
+        media_obs = float(y_faixa.mean())
+        media_esp = float(p_faixa.mean())
+        linhas.append(
+            {
+                "faixa": int(indice) + 1,
+                "n": n,
+                "valor_medio_observado": media_obs,
+                "valor_medio_esperado": media_esp,
+                "razao_observado_esperado": float(media_obs / media_esp) if media_esp > 0 else float("nan"),
+                "valor_minimo_previsto": float(p_faixa.min()),
+                "valor_maximo_previsto": float(p_faixa.max()),
+            }
+        )
+    return linhas
+
+
+def bootstrap_pareado_por_cliente_valor(
+    y_true: Sequence[float] | np.ndarray,
+    y_pred_modelo: Sequence[float] | np.ndarray,
+    y_pred_baseline: Sequence[float] | np.ndarray,
+    clientes: Sequence[object] | np.ndarray,
+    n_reamostragens: int = N_BOOTSTRAP,
+    seed: int = SEED,
+) -> dict:
+    """Bootstrap pareado por cliente para diferenças de MAE e revenue capture @ 5%.
+
+    Reamostra clientes com reposição; todas as linhas do mesmo cliente entram juntas.
+    Retorna intervalos percentuais de 95%.
+    """
+    y = np.asarray(y_true, dtype=float)
+    p_modelo = np.asarray(y_pred_modelo, dtype=float)
+    p_base = np.asarray(y_pred_baseline, dtype=float)
+    clientes_arr = np.asarray(clientes, dtype=str)
+    if not (len(y) == len(p_modelo) == len(p_base) == len(clientes_arr)):
+        raise ValueError("entradas do bootstrap com tamanhos diferentes")
+    if len(y) == 0:
+        raise ValueError("bootstrap sem linhas")
+    if n_reamostragens < 1:
+        raise ValueError("n_reamostragens deve ser positivo")
+
+    clientes_unicos, inverso = np.unique(clientes_arr, return_inverse=True)
+    grupos = [np.flatnonzero(inverso == i) for i in range(len(clientes_unicos))]
+    um_por_cliente = all(len(g) == 1 for g in grupos)
+    if um_por_cliente:
+        linha_da_cliente = np.asarray([g[0] for g in grupos], dtype=int)
+
+    rng = np.random.default_rng(seed)
+    difs_mae: list[float] = []
+    difs_capture5: list[float] = []
+
+    for _ in range(n_reamostragens):
+        amostra = rng.integers(0, len(clientes_unicos), size=len(clientes_unicos))
+        if um_por_cliente:
+            indices = linha_da_cliente[amostra]
+        else:
+            indices = np.concatenate([grupos[i] for i in amostra])
+
+        yb = y[indices]
+        pm = p_modelo[indices]
+        pb = p_base[indices]
+
+        mae_m = float(np.mean(np.abs(yb - pm)))
+        mae_b = float(np.mean(np.abs(yb - pb)))
+        difs_mae.append(mae_m - mae_b)
+
+        # Revenue capture @ 5%
+        n_b = len(yb)
+        k = max(1, math.ceil(0.05 * n_b))
+        ordem_m = np.argsort(-pm, kind="stable")
+        ordem_b = np.argsort(-pb, kind="stable")
+        capture_m = float(yb[ordem_m[:k]].sum() / yb.sum()) if yb.sum() > 0 else 0.0
+        capture_b = float(yb[ordem_b[:k]].sum() / yb.sum()) if yb.sum() > 0 else 0.0
+        difs_capture5.append(capture_m - capture_b)
+
+    def _resumo(valores: list[float]) -> dict:
+        if not valores:
+            return {"n_validos": 0, "media": float("nan"), "ic95_inf": float("nan"), "ic95_sup": float("nan")}
+        arr = np.asarray(valores, dtype=float)
+        return {
+            "n_validos": len(arr),
+            "media": float(arr.mean()),
+            "ic95_inf": float(np.percentile(arr, 2.5)),
+            "ic95_sup": float(np.percentile(arr, 97.5)),
+        }
+
+    return {
+        "n_reamostragens": int(n_reamostragens),
+        "seed": int(seed),
+        "n_clientes": len(clientes_unicos),
+        "n_linhas": len(y),
+        "mae_diferenca": _resumo(difs_mae),
+        "revenue_capture_5pct_diferenca": _resumo(difs_capture5),
+    }
+
+
+def avaliar_regra_adocao_valor(
+    capture5_modelo_selecao: float,
+    capture5_baseline_selecao: float,
+    mae_modelo_final: float,
+    mae_baseline_final: float,
+    capture5_diferenca_final: float,
+    capture5_diferenca_ic95_inf: float,
+    razao_obs_esp_final: float,
+) -> dict:
+    """Regra de adoção para valor (pré-declarada, 4 critérios).
+
+    Critérios (por horizonte):
+    1) Captura média top 5% de seleção do candidato > melhor baseline
+    2) ΔRevenue capture @5% final > 0 e limite inferior IC95 > 0
+    3) MAE final do candidato <= MAE final do melhor baseline
+    4) Razão obs/esp final em [0.80, 1.25]
+
+    O melhor baseline na seleção é o de maior captura média top 5%, com desempate por menor MAE médio.
+
+    NOTA: Para 90 dias, reusa prob de recompra do modelo adotado (logistica_C_0.01 Platt).
+    Para 180 dias, reusa prob de recompra do baseline RFM (modelo rejeitado na Fase 2).
+    """
+    criterios = {
+        "1_capture5_selecao_melhor_qque_baseline": bool(capture5_modelo_selecao > capture5_baseline_selecao),
+        "2_capture5_final_maior_e_ic_inf_maior_zero": bool(capture5_diferenca_final > 0.0 and capture5_diferenca_ic95_inf > 0.0),
+        "3_mae_final_menor_ou_igual_baseline": bool(mae_modelo_final <= mae_baseline_final),
+        "4_razao_obs_esp_entre_0_80_e_1_25": bool(
+            np.isfinite(razao_obs_esp_final)
+            and LIMITES_RAZAO_CALIBRACAO[0] <= razao_obs_esp_final <= LIMITES_RAZAO_CALIBRACAO[1]
+        ),
+    }
+    todos = all(criterios.values())
+    return {
+        "criterios": criterios,
+        "todos_atendidos": bool(todos),
+        "decisao": "modelo_adotado" if todos else "baseline_vencedor",
     }
