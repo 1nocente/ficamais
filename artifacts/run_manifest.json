@@ -3723,5 +3723,33 @@
       "artifacts/fase4_recortes.csv",
       "artifacts/fase4_bootstrap.csv"
     ]
+  },
+  "fase5": {
+    "script": "scripts/executar_fase5.py",
+    "decisao": "nenhuma politica aprovada para producao sem teste A/B; segmentar por valor esperado domina aleatoria nos cenarios, mas o lucro depende do uplift real desconhecido",
+    "artefatos": [
+      "artifacts/fase5_resumo.json",
+      "artifacts/fase5_sensibilidade.csv",
+      "artifacts/fase5_tamanho_amostra_ab.csv"
+    ],
+    "resultados": {
+      "cenario_central": {
+        "margem": 0.2,
+        "cupom_reais": 20.0,
+        "uplift_relativo": 0.25,
+        "lucro_por_ofertado": -0.13747842808680824,
+        "melhor_politica": "valor_esperado_top1pct"
+      },
+      "politicas_negativas": 10,
+      "politicas_com_lucro_positivo": 0,
+      "uplift_minimo_viavel_central": {
+        "top1pct": 0.32765114958986663,
+        "top5pct": 0.5941433999292464,
+        "top10pct": 0.7174009628392174
+      },
+      "tamanho_amostra_ab_insuficiente": true,
+      "populacao_necessaria_delta0.1pp": 382368,
+      "populacao_disponivel": 56630
+    }
   }
 }

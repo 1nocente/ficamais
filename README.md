@@ -25,7 +25,9 @@ Não é só um modelo de churn. Não é só um sistema de recomendação. É a d
 
 **Fase 4 avaliada (recomendação de categoria, 180 dias):** baselines de popularidade, repetição e transição contra item-item por cosseno e fatoração implícita (TruncatedSVD), nos folds temporais de 180 dias, com escolha só na seleção e bootstrap pareado no final. **Baseline de repetição venceu** (NDCG@10 final 0,441 e Recall@10 0,680); o melhor candidato, fatoração SVD, ficou em 0,278/0,329 e foi rejeitado pelos critérios pré-declarados. Relatório em `reports/fase4-recomendacao-categoria.md`; artefatos em `artifacts/fase4_*`.
 
-Ainda **não** há modelo final serializado para produção, política de incentivo ou dashboard publicado. Os números exibidos no app inicial são ilustrativos e estão rotulados como exemplo.
+**Fase 5 avaliada (política de incentivo simulada e desenho A/B):** simulação econômica sob 90 cenários de sensibilidade (margens 10/20/30%, cupons R$ 10/20/30, uplifts 10/25/50%) e cálculo de tamanho de amostra para teste A/B. No cenário central (margem 20%, cupom R$ 20, uplift 25%), **todas as 10 políticas de incentivo geram lucro esperado negativo** (a melhor, segmentar por valor esperado nos top 1%, perde R$ 0,14 por cupom ofertado). O uplift mínimo viável para zerar o prejuízo na melhor política é de 32,8%. Para detectar um delta de +0,1pp na taxa de recompra (1,18%), seriam necessários 382.368 clientes no total (6,7× a população disponível de 56.630). Decisão: **nenhuma política aprovada para produção sem teste A/B prévio**. Relatório em `reports/fase5-politica-incentivo.md`; artefatos em `artifacts/fase5_*`.
+
+Ainda **não** há modelo final serializado para produção ou dashboard publicado. Os números exibidos no app inicial são ilustrativos e estão rotulados como exemplo.
 
 ## Por que este problema é difícil
 
@@ -132,7 +134,7 @@ Identificador correto da pessoa: `customer_unique_id`. O campo `customer_id` mud
 - [x] Fase 2 — recompra calibrada avaliada em 90 e 180 dias contra baselines (90 dias: modelo adotado; 180 dias: baseline RFM venceu); survival/BTYD condicionais não executados
 - [x] Fase 3 — valor futuro esperado com shrinkage vs baselines transparentes; duas-partes (prob recompra Fase 2 × gasto condicional com shrinkage) e regressão direta (HistGradientBoostingRegressor 4 configs; Ridge removido por escala absurda); bootstrap pareado; regra de adoção com 4 critérios (90d: baseline_frequencia vence, falha no critério 2; 180d: baseline RFM vence, falham critérios 2 e 3)
 - [x] Fase 4 — recomendação de categoria avaliada contra baselines (repetição venceu; item-item e fatoração SVD rejeitados); produto/vendedor/NLP condicionais não executados
-- [ ] Fase 5 — política de incentivo, sensibilidade econômica e teste A/B
+- [x] Fase 5 — política de incentivo simulada: sensibilidade (90 cenários), tamanho de amostra A/B, decisão honesta (todas as políticas geram lucro negativo no cenário central); nenhuma aprovação para produção sem teste A/B
 - [ ] Fase 6 — dashboard público, relatório e comunicação
 
 O manual completo, com decisões, aceite por fase, artefatos e auditoria, está em `docs/manual-execucao.md`.

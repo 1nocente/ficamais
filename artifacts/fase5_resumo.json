@@ -1,0 +1,198 @@
+{
+  "fase": 5,
+  "natureza": "simulacao sob premissas; sem alegacao causal",
+  "populacao_final": 56630,
+  "taxa_recompra_final_180d": 0.011831184884336925,
+  "p0_por_grupo_frequencia": {
+    "1": 0.015244486778261521,
+    "2": 0.03938750101601899,
+    "3+": 0.07015838235335045
+  },
+  "ticket_medio_treino": 159.22949183388823,
+  "cenario_central": {
+    "margem": 0.2,
+    "cupom_reais": 20.0,
+    "uplift_relativo_assumido": 0.25,
+    "politicas": [
+      {
+        "politica": "valor_esperado_top1pct",
+        "margem": 0.2,
+        "cupom_reais": 20.0,
+        "uplift_relativo_assumido": 0.25,
+        "uplift_minimo_viavel": 0.32765114958986663,
+        "n_ofertados": 566.0,
+        "compras_incrementais_esperadas": 4.104164962191707,
+        "receita_incremental_esperada": 1663.0185296101859,
+        "custo_cupom_esperado": 410.41649621917065,
+        "lucro_incremental_esperado": -77.81279029713346,
+        "lucro_por_ofertado": -0.13747842808680824,
+        "roi_cupom": -0.18959469469175494
+      },
+      {
+        "politica": "aleatoria_top1pct",
+        "margem": 0.2,
+        "cupom_reais": 20.0,
+        "uplift_relativo_assumido": 0.25,
+        "uplift_minimo_viavel": 1.607996718686028,
+        "n_ofertados": 566.0,
+        "compras_incrementais_esperadas": 2.2646735899591546,
+        "receita_incremental_esperada": 367.30555621622636,
+        "custo_cupom_esperado": 226.4673589959155,
+        "lucro_incremental_esperado": -153.00624775267022,
+        "lucro_por_ofertado": -0.27032905963369297,
+        "roi_cupom": -0.675621636738519
+      },
+      {
+        "politica": "probabilidade_top1pct",
+        "margem": 0.2,
+        "cupom_reais": 20.0,
+        "uplift_relativo_assumido": 0.25,
+        "uplift_minimo_viavel": 1.8708991255612606,
+        "n_ofertados": 566.0,
+        "compras_incrementais_esperadas": 6.55030687622696,
+        "receita_incremental_esperada": 1005.146136752638,
+        "custo_cupom_esperado": 655.0306876226961,
+        "lucro_incremental_esperado": -454.00146027216846,
+        "lucro_por_ofertado": -0.8021227213289195,
+        "roi_cupom": -0.6930995277791896
+      },
+      {
+        "politica": "aleatoria_top5pct",
+        "margem": 0.2,
+        "cupom_reais": 20.0,
+        "uplift_relativo_assumido": 0.25,
+        "uplift_minimo_viavel": 1.6855536968829803,
+        "n_ofertados": 2832.0,
+        "compras_incrementais_esperadas": 11.378091994580148,
+        "receita_incremental_esperada": 1812.8450654539274,
+        "custo_cupom_esperado": 1137.8091994580152,
+        "lucro_incremental_esperado": -775.2401863672296,
+        "lucro_por_ofertado": -0.27374300366074494,
+        "roi_cupom": -0.6813446285515252
+      },
+      {
+        "politica": "valor_esperado_top5pct",
+        "margem": 0.2,
+        "cupom_reais": 20.0,
+        "uplift_relativo_assumido": 0.25,
+        "uplift_minimo_viavel": 0.5941433999292464,
+        "n_ofertados": 2832.0,
+        "compras_incrementais_esperadas": 18.677696013477718,
+        "receita_incremental_esperada": 5011.4039521967325,
+        "custo_cupom_esperado": 1867.7696013477716,
+        "lucro_incremental_esperado": -865.4888109084251,
+        "lucro_por_ofertado": -0.3056104558292461,
+        "roi_cupom": -0.46338092786385077
+      },
+      {
+        "politica": "probabilidade_top5pct",
+        "margem": 0.2,
+        "cupom_reais": 20.0,
+        "uplift_relativo_assumido": 0.25,
+        "uplift_minimo_viavel": 1.869978329701028,
+        "n_ofertados": 2832.0,
+        "compras_incrementais_esperadas": 21.92220960844644,
+        "receita_incremental_esperada": 3364.5452204499065,
+        "custo_cupom_esperado": 2192.220960844644,
+        "lucro_incremental_esperado": -1519.311916754663,
+        "lucro_por_ofertado": -0.5364801965941606,
+        "roi_cupom": -0.69304688892733
+      },
+      {
+        "politica": "aleatoria_top10pct",
+        "margem": 0.2,
+        "cupom_reais": 20.0,
+        "uplift_relativo_assumido": 0.25,
+        "uplift_minimo_viavel": 1.6845509965181793,
+        "n_ofertados": 5663.0,
+        "compras_incrementais_esperadas": 22.625029929177366,
+        "receita_incremental_esperada": 3605.592633774045,
+        "custo_cupom_esperado": 2262.502992917738,
+        "lucro_incremental_esperado": -1541.3844661629291,
+        "lucro_por_ofertado": -0.2721851432390834,
+        "roi_cupom": -0.6812740009572982
+      },
+      {
+        "politica": "valor_esperado_top10pct",
+        "margem": 0.2,
+        "cupom_reais": 20.0,
+        "uplift_relativo_assumido": 0.25,
+        "uplift_minimo_viavel": 0.7174009628392174,
+        "n_ofertados": 5663.0,
+        "compras_incrementais_esperadas": 32.71149512576103,
+        "receita_incremental_esperada": 7830.872292470427,
+        "custo_cupom_esperado": 3271.149512576103,
+        "lucro_incremental_esperado": -1704.9750540820176,
+        "lucro_por_ofertado": -0.30107276250786114,
+        "roi_cupom": -0.5212158745808325
+      },
+      {
+        "politica": "probabilidade_top10pct",
+        "margem": 0.2,
+        "cupom_reais": 20.0,
+        "uplift_relativo_assumido": 0.25,
+        "uplift_minimo_viavel": 1.8023806942322675,
+        "n_ofertados": 5663.0,
+        "compras_incrementais_esperadas": 32.71149512576103,
+        "receita_incremental_esperada": 5086.054389799872,
+        "custo_cupom_esperado": 3271.1495125761035,
+        "lucro_incremental_esperado": -2253.938634616129,
+        "lucro_por_ofertado": -0.3980114134939306,
+        "roi_cupom": -0.6890356512139679
+      },
+      {
+        "politica": "todos",
+        "margem": 0.2,
+        "cupom_reais": 20.0,
+        "uplift_relativo_assumido": 0.25,
+        "uplift_minimo_viavel": 1.7113192588817188,
+        "n_ofertados": 56630.0,
+        "compras_incrementais_esperadas": 226.9529345326747,
+        "receita_incremental_esperada": 35957.16340271103,
+        "custo_cupom_esperado": 22695.293453267474,
+        "lucro_incremental_esperado": -15503.860772725267,
+        "lucro_por_ofertado": -0.273774691377808,
+        "roi_cupom": -0.6831310996110145
+      }
+    ]
+  },
+  "desenho_ab": [
+    {
+      "taxa_base": 0.011831184884336925,
+      "delta_pontos_percentuais": 0.1,
+      "uplift_relativo": 0.08452238805970148,
+      "clientes_por_braco": 191184,
+      "clientes_total": 382368,
+      "alpha": 0.05,
+      "poder": 0.8
+    },
+    {
+      "taxa_base": 0.011831184884336925,
+      "delta_pontos_percentuais": 0.2,
+      "uplift_relativo": 0.16904477611940297,
+      "clientes_por_braco": 49708,
+      "clientes_total": 99416,
+      "alpha": 0.05,
+      "poder": 0.8
+    },
+    {
+      "taxa_base": 0.011831184884336925,
+      "delta_pontos_percentuais": 0.3,
+      "uplift_relativo": 0.25356716417910447,
+      "clientes_por_braco": 22942,
+      "clientes_total": 45884,
+      "alpha": 0.05,
+      "poder": 0.8
+    },
+    {
+      "taxa_base": 0.011831184884336925,
+      "delta_pontos_percentuais": 0.5,
+      "uplift_relativo": 0.42261194029850746,
+      "clientes_por_braco": 8869,
+      "clientes_total": 17738,
+      "alpha": 0.05,
+      "poder": 0.8
+    }
+  ],
+  "decisao": "nenhuma politica aprovada para producao sem teste A/B; segmentar por valor esperado domina aleatoria nos cenarios, mas o lucro depende do uplift real desconhecido"
+}
