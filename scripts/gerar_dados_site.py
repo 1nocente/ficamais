@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """
 Script para gerar site/dados.json a partir dos artefatos agregados.
 Extrai apenas valores numéricos reais, sem IDs ou informações sensíveis.
