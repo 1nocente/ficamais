@@ -32,15 +32,30 @@ st.set_page_config(
 st.markdown(
     """
     <style>
-    .stApp { background-color: #0e1117; color: #fafafa; }
-    .css-1d391kg { background-color: #1e1e1e; }
-    .stMetric { background-color: #1e1e1e; padding: 1rem; border-radius: 0.5rem; }
+    .stApp { background-color: #0a0a0a; color: #fafafa; }
+    .css-1d391kg { background-color: #111111; }
+    .stMetric { background-color: #1e1e1e; padding: 1rem; border-radius: 0.5rem; border: 1px solid #262626; }
     .stTabs [data-baseweb="tab-list"] { gap: 8px; }
-    .stTabs [data-baseweb="tab"] { background-color: #1e1e1e; border-radius: 4px 4px 0 0; }
-    .stTabs [aria-selected="true"] { background-color: #262730; }
+    .stTabs [data-baseweb="tab"] { background-color: #1e1e1e; border-radius: 4px 4px 0 0; color: #a3a3a3; }
+    .stTabs [aria-selected="true"] { background-color: #1a1a1a; color: #fafafa; }
     h1, h2, h3 { color: #fafafa; }
-    .stAlert { background-color: #1e1e1e; }
-    div[data-testid="stExpander"] details { background-color: #1e1e1e; border: 1px solid #333; }
+    .stAlert { background-color: #1a1a1a; border: 1px solid #262626; }
+    div[data-testid="stExpander"] details { background-color: #111111; border: 1px solid #262626; }
+    .stDataFrame { background-color: #111111; }
+    .css-1v0mbdw { background-color: #111111; }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
+
+# Cor de destaque para elementos interativos
+COR_DESTACE = "#d94a2b"
+st.markdown(
+    f"""
+    <style>
+    .stButton > button {{ background-color: {COR_DESTACE}; color: #fff; border: none; }}
+    .stButton > button:hover {{ background-color: #b83e24; }}
+    .st-download-button > button {{ background-color: {COR_DESTACE}; color: #fff; }}
     </style>
     """,
     unsafe_allow_html=True,

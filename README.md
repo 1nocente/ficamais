@@ -157,8 +157,26 @@ Os CSVs ficam em `data/raw/` e **não são versionados** neste repositório.
 - [x] **Fase 3** — valor futuro esperado com shrinkage
 - [x] **Fase 4** — recomendação de categoria contra baselines
 - [x] **Fase 5** — política de incentivo simulada e desenho de teste A/B
-- [x] **Fase 6** — dashboard público, relatório e comunicação
-- [ ] **Fase 7** — experiência visual: site estático + Streamlit polido
+- [x] **Fase 6** — dashboard público, relatório e comunicação ✓
+- [x] **Fase 7** — site estático + Streamlit visual (paleta, tipografia, animações) ✅
+
+### 🚀 Deploy do Site (Vercel)
+
+O site estático em `site/` é pronto para deploy gratuito no Vercel:
+
+1. **Instale a Vercel CLI** (opcional, ou use web UI):
+   ```bash
+   npm install -g vercel
+   ```
+
+2. **Deploy**:
+   ```bash
+   cd site
+   vercel --confirm
+   ```
+   ou via GitHub: conecte o repositório e configure o diretório `site/` como saída.
+
+3. **Domínio personalizado**: Vercel fornece um domínio `your-project.vercel.app` automaticamente.
 
 O manual completo, com decisões, aceite por fase, artefatos e auditoria, está em [`docs/manual-execucao.md`](docs/manual-execucao.md). Cada fase tem relatório próprio em [`reports/`](reports/).
 

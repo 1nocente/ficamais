@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="FicaMais — Ciência de Dados aplicada a retenção, recompra, valor futuro, recomendação e política de incentivo no e-commerce brasileiro usando dados públicos da Olist.">
+  <title>FicaMais — Portfólio de Ciência de Dados</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header" role="banner">
+    <div class="container">
+      <a href="#" class="logo" aria-label="FicaMais — Início">
+        <span class="logo-mark" aria-hidden="true"></span>
+        <span class="logo-text">FicaMais</span>
+      </a>
+      <nav class="nav" aria-label="Navegação principal">
+        <ul class="nav-list">
+          <li><a href="#problema">O problema</a></li>
+          <li><a href="#recompra">Recompra</a></li>
+          <li><a href="#valor">Valor e recomendação</a></li>
+          <li><a href="#incentivo">Incentivo</a></li>
+          <li><a href="#sql">SQL</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main role="main">
+    <!-- Hero -->
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-bg" aria-hidden="true"></div>
+      <div class="container hero-content">
+        <h1 id="hero-title" class="hero-title">FicaMais</h1>
+        <p class="hero-subtitle">Ciência de Dados para retenção e valor no e-commerce brasileiro</p>
+        <div class="hero-kpis" aria-label="Principais métricas">
+          <div class="kpi">
+            <span class="kpi-value" data-count="96096">0</span>
+            <span class="kpi-label">Clientes únicos</span>
+          </div>
+          <div class="kpi">
+            <span class="kpi-value" data-count="3.12">0</span>
+            <span class="kpi-label">Recompra bruta (%)</span>
+          </div>
+          <div class="kpi">
+            <span class="kpi-value" data-count="114">0</span>
+            <span class="kpi-label">Testes executados</span>
+          </div>
+        </div>
+        <a href="#problema" class="btn btn-primary" data-scroll>Começar</a>
+      </div>
+    </section>
+
+    <!-- O problema -->
+    <section id="problema" class="section section-problema" aria-labelledby="problema-title">
+      <div class="container">
+        <header class="section-header">
+          <h2 id="problema-title" class="section-title">O problema</h2>
+          <p class="section-subtitle">Entender por que clientes não retornam e como agir sem inventar causalidade</p>
+        </header>
+        <div class="problema-grid">
+          <article class="problema-card">
+            <h3 class="problema-card-title">Dados públicos, perguntas reais</h3>
+            <p class="problema-card-text">Dataset Olist: 98 mil pedidos, 94 mil clientes únicos, janela 2016–2018. Nenhum dado inventado.</p>
+          </article>
+          <article class="problema-card">
+            <h3 class="problema-card-title">Validação temporal rigorosa</h3>
+            <p class="problema-card-text">Cortes point-in-time mensais. Treino, calibração e teste separados no tempo — nada de split aleatório que vaza futuro.</p>
+          </article>
+          <article class="problema-card">
+            <h3 class="problema-card-title">Baseline pode vencer</h3>
+            <p class="problema-card-text">Em 180 dias o baseline RFM superou o modelo logístico. A decisão de rejeitar o modelo é registrada com a mesma clareza da adoção.</p>
+          </article>
+          <article class="problema-card">
+            <h3 class="problema-card-title">Sem alegação causal</h3>
+            <p class="problema-card-text">Políticas de incentivo simuladas sob premissas. Uplift mínimo viável de 32,8%. Nada aprovado sem teste A/B randomizado.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Recompra -->
+    <section id="recompra" class="section section-recompra" aria-labelledby="recompra-title">
+      <div class="container">
+        <header class="section-header">
+          <h2 id="recompra-title" class="section-title">Recompra</h2>
+          <p class="section-subtitle">Probabilidade calibrada em 90 e 180 dias — Kaplan-Meier e modelo logístico</p>
+        </header>
+        <div class="recompra-grid">
+          <div class="recompra-km">
+            <h3 class="recompra-subtitle">Curva Kaplan-Meier</h3>
+            <div class="chart-wrap" role="img" aria-label="Gráfico de sobrevivência Kaplan-Meier: probabilidade de recompra acumulada em 30, 90, 180 e 365 dias">
+              <canvas id="km-chart" aria-hidden="true"></canvas>
+            </div>
+            <ul class="km-points" aria-label="Pontos da curva Kaplan-Meier">
+              <li><span class="km-day">30 dias</span><span class="km-pct">1,57%</span></li>
+              <li><span class="km-day">90 dias</span><span class="km-pct">2,17%</span></li>
+              <li><span class="km-day">180 dias</span><span class="km-pct">2,79%</span></li>
+              <li><span class="km-day">365 dias</span><span class="km-pct">3,85%</span></li>
+            </ul>
+          </div>
+          <div class="recompra-modelos">
+            <h3 class="recompra-subtitle">Modelo vs Baseline</h3>
+            <div class="modelo-card modelo-adotado" data-horizonte="90d">
+              <div class="modelo-badge">Adotado</div>
+              <h4>90 dias — Logística (C=0,01)</h4>
+              <dl class="modelo-metricas">
+                <dt>PR-AUC / prevalência</dt><dd>1,95×</dd>
+                <dt>Baseline frequência</dt><dd>1,01×</dd>
+                <dt>Brier skill</dt><dd>+0,64%</dd>
+                <dt>Calibração (obs/esp)</dt><dd>0,87</dd>
+              </dl>
+            </div>
+            <div class="modelo-card modelo-rejeitado" data-horizonte="180d">
+              <div class="modelo-badge rejeitado">Baseline venceu</div>
+              <h4>180 dias — Logística (C=0,01)</h4>
+              <dl class="modelo-metricas">
+                <dt>PR-AUC / prevalência</dt><dd>1,89×</dd>
+                <dt>Baseline RFM</dt><dd>1,30×</dd>
+                <dt>Brier skill</dt><dd>+0,21%</dd>
+                <dt>Calibração (obs/esp)</dt><dd>0,80</dd>
+              </dl>
+              <p class="modelo-nota">Critério 3 falhou: Brier calibrado não supera baseline. Modelo rejeitado.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Valor e recomendação -->
+    <section id="valor" class="section section-valor" aria-labelledby="valor-title">
+      <div class="container">
+        <header class="section-header">
+          <h2 id="valor-title" class="section-title">Valor e recomendação</h2>
+          <p class="section-subtitle">CLV não executado; recomendação de categoria por repetição supera SVD</p>
+        </header>
+        <div class="valor-grid">
+          <article class="valor-card">
+            <h3 class="valor-card-title">Valor Futuro Esperado (CLV)</h3>
+            <p class="valor-card-text">Fase 3 não executada. BG/NBD, Gamma-Gamma e Cox/hazard previstos no roadmap. Atualmente não há modelo de CLV serializado.</p>
+            <span class="valor-status pendente">Pendente</span>
+          </article>
+          <article class="valor-card">
+            <h3 class="valor-card-title">Recomendação de categoria (180 dias)</h3>
+            <dl class="valor-metricas">
+              <dt>Método vencedor</dt><dd>baseline_repeticao</dd>
+              <dt>NDCG@10</dt><dd>0,44</dd>
+              <dt>Fatoração SVD</dt><dd>0,28</dd>
+              <dt>Recall@10</dt><dd>69,8%</dd>
+              <dt>Cobertura top-10</dt><dd>100%</dd>
+            </dl>
+            <p class="valor-nota">Baseline de repetir categorias já compradas supera fatoração SVD. Candidato rejeitado por bootstrap (NDCG Δ = -0,16, IC95 totalmente negativo).</p>
+            <span class="valor-status adotado">Baseline adotado</span>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Incentivo -->
+    <section id="incentivo" class="section section-incentivo" aria-labelledby="incentivo-title">
+      <div class="container">
+        <header class="section-header">
+          <h2 id="incentivo-title" class="section-title">Política de incentivo</h2>
+          <p class="section-subtitle">Simulação sob premissas — nenhuma política aprovada sem teste A/B</p>
+        </header>
+        <div class="incentivo-grid">
+          <div class="incentivo-cenarios">
+            <h3 class="incentivo-subtitle">Cenário central (margem 20%, cupom R$ 20, uplift assumido 25%)</h3>
+            <table class="incentivo-table" role="table">
+              <thead>
+                <tr>
+                  <th scope="col">Política</th>
+                  <th scope="col">Ofertados</th>
+                  <th scope="col">Uplift mín. viável</th>
+                  <th scope="col">Lucro esper.</th>
+                  <th scope="col">ROI cupom</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>Valor esperado top 1%</td><td>566</td><td>32,8%</td><td>-R$ 78</td><td>-19%</td></tr>
+                <tr><td>Aleatória top 1%</td><td>566</td><td>160,8%</td><td>-R$ 153</td><td>-68%</td></tr>
+                <tr><td>Probabilidade top 1%</td><td>566</td><td>187,1%</td><td>-R$ 454</td><td>-69%</td></tr>
+                <tr><td>Valor esperado top 5%</td><td>2.832</td><td>59,4%</td><td>-R$ 865</td><td>-46%</td></tr>
+                <tr><td>Todos clientes</td><td>56.630</td><td>171,1%</td><td>-R$ 15.504</td><td>-68%</td></tr>
+              </tbody>
+            </table>
+            <p class="incentivo-nota">Segmentar por valor esperado domina aleatória, mas lucro depende de uplift real desconhecido. Uplift mínimo viável parte de 32,8%.</p>
+          </div>
+          <div class="incentivo-ab">
+            <h3 class="incentivo-subtitle">Desenho de teste A/B (poder 80%, α=5%)</h3>
+            <table class="incentivo-table" role="table">
+              <thead>
+                <tr>
+                  <th scope="col">Delta (p.p.)</th>
+                  <th scope="col">Uplift relativo</th>
+                  <th scope="col">Clientes/braço</th>
+                  <th scope="col">Total</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>0,1</td><td>8,5%</td><td>191.184</td><td>382.368</td></tr>
+                <tr><td>0,2</td><td>16,9%</td><td>49.708</td><td>99.416</td></tr>
+                <tr><td>0,3</td><td>25,4%</td><td>22.942</td><td>45.884</td></tr>
+                <tr><td>0,5</td><td>42,3%</td><td>8.869</td><td>17.738</td></tr>
+              </tbody>
+            </table>
+            <p class="incentivo-nota">Taxa base 1,18%. Para detectar 0,3 p.p. (25% uplift) são necessários ~46 mil clientes no total.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SQL -->
+    <section id="sql" class="section section-sql" aria-labelledby="sql-title">
+      <div class="container">
+        <header class="section-header">
+          <h2 id="sql-title" class="section-title">Camada SQL (DuckDB)</h2>
+          <p class="section-subtitle">Três consultas agregadas reproduzíveis — sem IDs, sem linhas individuais</p>
+        </header>
+        <div class="sql-grid">
+          <article class="sql-card">
+            <h3 class="sql-card-title">01 — Fato Pedidos</h3>
+            <pre class="sql-code"><code>SELECT
+  order_id,
+  customer_unique_id,
+  order_status,
+  order_purchase_timestamp,
+  SUM(price) AS valor_mercadorias,
+  SUM(freight_value) AS valor_frete,
+  SUM(payment_value) AS valor_pago
+FROM olist_orders
+JOIN olist_items USING (order_id)
+JOIN olist_payments USING (order_id)
+JOIN olist_customers USING (customer_id)
+WHERE order_status NOT IN ('canceled','unavailable')
+GROUP BY 1,2,3,4</code></pre>
+            <dl class="sql-metricas">
+              <dt>Linhas</dt><dd>98.207</dd>
+              <dt>Clientes únicos</dt><dd>94.990</dd>
+              <dt>Valor pago total</dt><dd>R$ 15,7M</dd>
+            </dl>
+          </article>
+          <article class="sql-card">
+            <h3 class="sql-card-title">02 — Coortes Mensais</h3>
+            <pre class="sql-code"><code>WITH primeira AS (
+  SELECT customer_unique_id,
+         DATE_TRUNC('month', MIN(order_purchase_timestamp)) AS mes_primeira
+  FROM fato_pedidos
+  GROUP BY 1
+)
+SELECT p.customer_unique_id,
+       p.data_corte,
+       COUNT(*) FILTER (WHERE p.order_purchase_timestamp < p.data_corte) AS pedidos_historico,
+       SUM(p.valor_pago) FILTER (WHERE p.order_purchase_timestamp < p.data_corte) AS valor_pago_historico,
+       DATE_DIFF('day', MAX(p.order_purchase_timestamp), p.data_corte) AS recencia_dias,
+       MAX(CASE WHEN p.order_purchase_timestamp BETWEEN p.data_corte AND p.data_corte + INTERVAL '90 days' THEN 1 ELSE 0 END) AS recompra_90d
+FROM fato_pedidos p
+JOIN primeira USING (customer_unique_id)
+CROSS JOIN generate_series('2017-02-01','2018-08-01', INTERVAL '1 month') AS data_corte
+GROUP BY 1,2</code></pre>
+            <dl class="sql-metricas">
+              <dt>Linhas</dt><dd>438.228</dd>
+              <dt>Clientes únicos</dt><dd>88.781</dd>
+              <dt>Cortes mensais</dt><dd>19</dd>
+            </dl>
+          </article>
+          <article class="sql-card">
+            <h3 class="sql-card-title">03 — Resumo Recompra por Frequência</h3>
+            <pre class="sql-code"><code>SELECT
+  CASE
+    WHEN pedidos_historico = 1 THEN '1'
+    WHEN pedidos_historico = 2 THEN '2'
+    ELSE '3+'
+  END AS grupo_freq,
+  COUNT(DISTINCT customer_unique_id) AS n_clientes,
+  SUM(recompra_180d) AS n_recompras,
+  100.0 * SUM(recompra_180d) / COUNT(DISTINCT customer_unique_id) AS taxa_recompra_pct,
+  AVG(valor_pago_historico / NULLIF(pedidos_historico,0)) AS ticket_medio_historico
+FROM coortes_mensais
+WHERE janela_180d_completa = 1
+GROUP BY 1
+ORDER BY 1</code></pre>
+            <dl class="sql-metricas">
+              <dt>Grupos</dt><dd>3</dd>
+              <dt>Freq=1 taxa</dt><dd>1,25%</dd>
+              <dt>Freq=3+ taxa</dt><dd>30,0%</dd>
+            </dl>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" role="contentinfo">
+    <div class="container">
+      <p class="footer-text">FicaMais — Portfólio de Ciência de Dados de Pedro. Dados públicos Olist. Código no <a href="https://github.com/seu-usuario/ficamais" target="_blank" rel="noopener">GitHub</a>.</p>
+      <p class="footer-disclaimer">Números de artefatos agregados. Nenhum dado individual. Simulação ≠ causalidade.</p>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

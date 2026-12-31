@@ -1,0 +1,63 @@
+{
+  "clientes_totais": 96096,
+  "recompra_bruta_pct": 3.12,
+  "testes_realizados": 114,
+  "kaplan_meier": [
+    {
+      "dias": "30",
+      "sobrevivencia_pct": 98.43,
+      "evento_pct": 1.57
+    },
+    {
+      "dias": "90",
+      "sobrevivencia_pct": 97.83,
+      "evento_pct": 2.17
+    },
+    {
+      "dias": "180",
+      "sobrevivencia_pct": 97.21,
+      "evento_pct": 2.79
+    },
+    {
+      "dias": "365",
+      "sobrevivencia_pct": 96.15,
+      "evento_pct": 3.85
+    }
+  ],
+  "recompra_por_horizonte": {
+    "90d": {
+      "modelo_adotado": "logistica_C_0.01",
+      "baseline_venceu": false,
+      "pr_auc_modelo": 3.46,
+      "pr_auc_baseline": 1.79
+    },
+    "180d": {
+      "modelo_adotado": "logistica_C_0.01",
+      "baseline_venceu": true,
+      "pr_auc_modelo": 1.89,
+      "pr_auc_baseline": 1.3
+    }
+  },
+  "recomendacao": {
+    "metodo_vencedor": "baseline_repeticao",
+    "ndcg_baseline": 0.441,
+    "ndcg_svd": 0.278
+  },
+  "incentivo": {
+    "politicas_rejeitadas": true,
+    "uplift_minimo_pct": 32.8,
+    "motivo": "nenhuma politica aprovada sem teste A/B"
+  },
+  "sql": {
+    "pedidos": {
+      "n_pedidos": 98207,
+      "clientes_unicos": 94990,
+      "valor_total": 15739137.01
+    },
+    "coortes": {
+      "n_clientes": 88781,
+      "data_min": "2017-02-01",
+      "data_max": "2018-08-01"
+    }
+  }
+}
