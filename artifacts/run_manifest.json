@@ -3751,5 +3751,16 @@
       "populacao_necessaria_delta0.1pp": 382368,
       "populacao_disponivel": 56630
     }
+  },
+  "fase6_sql": {
+    "script": "scripts/executar_sql.py",
+    "artefatos": [
+      "artifacts/sql_resumo.json"
+    ],
+    "consultas": [
+      "01_fato_pedidos",
+      "02_coortes_mensais",
+      "03_resumo_recompra"
+    ]
   }
 }

@@ -8,7 +8,7 @@
 
 [![CI](https://github.com/1nocente/ficamais/actions/workflows/testes.yml/badge.svg)](https://github.com/1nocente/ficamais/actions/workflows/testes.yml)
 ![Python](https://img.shields.io/badge/Python-3.11%20%7C%203.13-3776AB?logo=python&logoColor=white)
-![Testes](https://img.shields.io/badge/testes-108%20passando-2EA44F)
+![Testes](https://img.shields.io/badge/testes-113%20passando-2EA44F)
 ![Licença](https://img.shields.io/badge/código-MIT-blue)
 ![Dados](https://img.shields.io/badge/dados-Olist%20CC%20BY--NC--SA%204.0-orange)
 
@@ -39,7 +39,7 @@ Não é só um modelo de churn. Não é só um sistema de recomendação. É a *
 | 🕳️ **Censura explícita** | Cliente sem tempo de observação não vira churn por conveniência |
 | 🏆 **Baseline pode vencer** | Regra de adoção pré-declarada; modelo rejeitado fica registrado, não escondido |
 | 🎲 **Sem uplift inventado** | Sem randomização, efeito de cupom é premissa de cenário, nunca resultado |
-| 🔍 **Reprodutível** | Scripts por fase, artefatos agregados versionados, 108 testes e CI verde |
+| 🔍 **Reprodutível** | Scripts por fase, artefatos agregados versionados, 113 testes e CI verde |
 
 ## 📊 Resultados até aqui
 
@@ -63,6 +63,7 @@ Não é só um modelo de churn. Não é só um sistema de recomendação. É a *
 ![NumPy](https://img.shields.io/badge/NumPy-013243?style=for-the-badge&logo=numpy&logoColor=white)
 ![scikit-learn](https://img.shields.io/badge/scikit--learn-F7931E?style=for-the-badge&logo=scikitlearn&logoColor=white)
 ![SciPy](https://img.shields.io/badge/SciPy-8CAAE6?style=for-the-badge&logo=scipy&logoColor=white)
+![DuckDB](https://img.shields.io/badge/DuckDB-FFF000?style=for-the-badge&logo=duckdb&logoColor=black)
 ![Streamlit](https://img.shields.io/badge/Streamlit-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)
 ![pytest](https://img.shields.io/badge/pytest-0A9EDC?style=for-the-badge&logo=pytest&logoColor=white)
 ![Ruff](https://img.shields.io/badge/Ruff-D7FF64?style=for-the-badge&logo=ruff&logoColor=black)
@@ -91,7 +92,7 @@ Coortes mensais com corte e censura ─► Fase 1
 Política de incentivo + desenho A/B ─► Fase 5
         │
         ▼
-Dashboard público em português ──────► Fase 6 (a caminho)
+Dashboard público em português ──────► Fase 6 ✅
 ```
 
 ## 🎯 Segmentos de decisão
@@ -118,11 +119,12 @@ ficamais/
 │   ├── recomendacao.py     # baselines e candidatos de recomendação
 │   ├── rfm.py              # resumo BTYD/RFM
 │   └── temporal.py         # disponibilidade, janelas e sobreposição
+├── sql/                    # consultas DuckDB versionadas
 ├── scripts/                # execução reproduzível de cada fase
 ├── artifacts/              # resultados agregados versionados (sem IDs)
 ├── reports/                # relatório em português de cada fase
 ├── docs/                   # manual, metodologia, dicionário e roadmap
-├── tests/                  # 108 testes automatizados
+├── tests/                  # 113 testes automatizados
 └── data/README.md          # como obter a base sem versioná-la
 ```
 
@@ -155,7 +157,7 @@ Os CSVs ficam em `data/raw/` e **não são versionados** neste repositório.
 - [x] **Fase 3** — valor futuro esperado com shrinkage
 - [x] **Fase 4** — recomendação de categoria contra baselines
 - [x] **Fase 5** — política de incentivo simulada e desenho de teste A/B
-- [ ] **Fase 6** — dashboard público, relatório e comunicação
+- [x] **Fase 6** — dashboard público, relatório e comunicação
 - [ ] **Fase 7** — experiência visual: site estático + Streamlit polido
 
 O manual completo, com decisões, aceite por fase, artefatos e auditoria, está em [`docs/manual-execucao.md`](docs/manual-execucao.md). Cada fase tem relatório próprio em [`reports/`](reports/).
