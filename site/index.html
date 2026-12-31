@@ -135,21 +135,21 @@
       <div class="container">
         <header class="section-header">
           <h2 id="valor-title" class="section-title">Valor e recomendação</h2>
-          <p class="section-subtitle">CLV não executado; recomendação de categoria por repetição supera SVD</p>
+          <p class="section-subtitle">Baseline venceu no valor esperado; recomendação por repetição supera SVD</p>
         </header>
         <div class="valor-grid">
           <article class="valor-card">
-            <h3 class="valor-card-title">Valor Futuro Esperado (CLV)</h3>
-            <p class="valor-card-text">Fase 3 não executada. BG/NBD, Gamma-Gamma e Cox/hazard previstos no roadmap. Atualmente não há modelo de CLV serializado.</p>
-            <span class="valor-status pendente">Pendente</span>
+            <h3 class="valor-card-title">Valor futuro esperado</h3>
+            <p class="valor-card-text">Modelo em duas partes — probabilidade de recompra × ticket com shrinkage × pedidos esperados — avaliado em 90 e 180 dias. O baseline venceu nos dois horizontes pela regra pré-declarada, então nenhum modelo de valor foi adotado.</p>
+            <span class="valor-status adotado">Baseline venceu</span>
           </article>
           <article class="valor-card">
             <h3 class="valor-card-title">Recomendação de categoria (180 dias)</h3>
             <dl class="valor-metricas">
               <dt>Método vencedor</dt><dd>baseline_repeticao</dd>
-              <dt>NDCG@10</dt><dd>0,44</dd>
-              <dt>Fatoração SVD</dt><dd>0,28</dd>
-              <dt>Recall@10</dt><dd>69,8%</dd>
+              <dt>NDCG@10</dt><dd>0,441</dd>
+              <dt>Fatoração SVD</dt><dd>0,278</dd>
+              <dt>Recall@10</dt><dd>68,0%</dd>
               <dt>Cobertura top-10</dt><dd>100%</dd>
             </dl>
             <p class="valor-nota">Baseline de repetir categorias já compradas supera fatoração SVD. Candidato rejeitado por bootstrap (NDCG Δ = -0,16, IC95 totalmente negativo).</p>
