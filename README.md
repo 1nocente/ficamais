@@ -23,7 +23,9 @@ Não é só um modelo de churn. Não é só um sistema de recomendação. É a d
 
 **Fase 3 avaliada (valor futuro esperado, 90 e 180 dias):** alvo `valor_futuro_esperado` calculado sobre `fato_pedidos.pkl.gz` (soma de `valor_pago` em `(corte, corte + horizonte]` para pedidos elegíveis). Quatro baselines transparentes com shrinkage (alpha=50): média global, RFM, frequência (1/2/3+), ticket histórico com shrinkage em direção à média global multiplicada pela taxa de recompra do treino. Modelo duas-partes: P(recompra) × E[valor | recompra] — Parte 1 reusa Fase 2 (90d: logística C=0.01 + Platt; 180d: baseline RFM), Parte 2 estima ticket do cliente com shrinkage em direção ao ticket condicional do treino, multiplicado pelos pedidos futuros esperados dado recompra. Regressão direta: HistGradientBoostingRegressor (4 configs, max 4 por horizonte; Ridge removido por escala absurda não corrigível). Métricas: MAE, RMSE, O/E global e por decil de previsão, Revenue Capture em 1%/5%/10%, Spearman. Bootstrap pareado (1000, seed 42) por cliente. Regra pré-declarada de adoção: 4 critérios (captura top 5% de seleção, captura final top 5% com IC95 inf > 0, MAE final <= baseline, O/E final em [0,80; 1,25]). **90 dias: baseline_frequencia vence** (falha só o critério 2, IC da captura final inclui zero; correlacao freq×ticket = 0.011). **180 dias: baseline RFM vence** (falham os critérios 2 e 3, MAE final não menor e captura final top 5% não maior com significância; correlacao freq×ticket = -0.003). Relatório detalhado em `reports/fase3-valor-futuro.md`; artefatos agregados em `artifacts/fase3_*`. Prevalências finais: 90d = 0.56%, 180d = 1.18%.
 
-Ainda **não** há modelo final serializado para produção, recomendação, política de incentivo, dashboard publicado ou Fase 4. Os números exibidos no app inicial são ilustrativos e estão rotulados como exemplo.
+**Fase 4 avaliada (recomendação de categoria, 180 dias):** baselines de popularidade, repetição e transição contra item-item por cosseno e fatoração implícita (TruncatedSVD), nos folds temporais de 180 dias, com escolha só na seleção e bootstrap pareado no final. **Baseline de repetição venceu** (NDCG@10 final 0,441 e Recall@10 0,680); o melhor candidato, fatoração SVD, ficou em 0,278/0,329 e foi rejeitado pelos critérios pré-declarados. Relatório em `reports/fase4-recomendacao-categoria.md`; artefatos em `artifacts/fase4_*`.
+
+Ainda **não** há modelo final serializado para produção, política de incentivo ou dashboard publicado. Os números exibidos no app inicial são ilustrativos e estão rotulados como exemplo.
 
 ## Por que este problema é difícil
 
@@ -129,7 +131,7 @@ Identificador correto da pessoa: `customer_unique_id`. O campo `customer_id` mud
 - [x] Fase 1 — preparação, coortes mensais, baselines RFM e Kaplan-Meier
 - [x] Fase 2 — recompra calibrada avaliada em 90 e 180 dias contra baselines (90 dias: modelo adotado; 180 dias: baseline RFM venceu); survival/BTYD condicionais não executados
 - [x] Fase 3 — valor futuro esperado com shrinkage vs baselines transparentes; duas-partes (prob recompra Fase 2 × gasto condicional com shrinkage) e regressão direta (HistGradientBoostingRegressor 4 configs; Ridge removido por escala absurda); bootstrap pareado; regra de adoção com 4 critérios (90d: baseline_frequencia vence, falha no critério 2; 180d: baseline RFM vence, falham critérios 2 e 3)
-- [ ] Fase 4 — recomendação de categoria; produto/vendedor/NLP condicionais
+- [x] Fase 4 — recomendação de categoria avaliada contra baselines (repetição venceu; item-item e fatoração SVD rejeitados); produto/vendedor/NLP condicionais não executados
 - [ ] Fase 5 — política de incentivo, sensibilidade econômica e teste A/B
 - [ ] Fase 6 — dashboard público, relatório e comunicação
 
