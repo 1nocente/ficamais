@@ -28,36 +28,521 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
-# Tema escuro via CSS
+# Tokens de design alinhados com a landing page
 st.markdown(
     """
-    <style>
-    .stApp { background-color: #0a0a0a; color: #fafafa; }
-    .css-1d391kg { background-color: #111111; }
-    .stMetric { background-color: #1e1e1e; padding: 1rem; border-radius: 0.5rem; border: 1px solid #262626; }
-    .stTabs [data-baseweb="tab-list"] { gap: 8px; }
-    .stTabs [data-baseweb="tab"] { background-color: #1e1e1e; border-radius: 4px 4px 0 0; color: #a3a3a3; }
-    .stTabs [aria-selected="true"] { background-color: #1a1a1a; color: #fafafa; }
-    h1, h2, h3 { color: #fafafa; }
-    .stAlert { background-color: #1a1a1a; border: 1px solid #262626; }
-    div[data-testid="stExpander"] details { background-color: #111111; border: 1px solid #262626; }
-    .stDataFrame { background-color: #111111; }
-    .css-1v0mbdw { background-color: #111111; }
-    </style>
-    """,
+<style>
+:root {
+    /* Cores - Dark first, alinhado com landing */
+    --bg: #0a0a0a;
+    --bg-elevated: #111111;
+    --bg-card: #161616;
+    --border: #262626;
+    --border-strong: #333333;
+    --fg: #fafafa;
+    --fg-muted: #a3a3a3;
+    --fg-subtle: #737373;
+    --accent: #d94a2b;
+    --accent-hover: #b83e24;
+    --accent-soft: rgba(217, 74, 43, 0.12);
+    --ok: #16a34a;
+    --warn: #f59e0b;
+    --danger: #ef4444;
+
+    /* Tipografia */
+    --font-display: 'Space Grotesk', system-ui, sans-serif;
+    --font-ui: 'Inter', system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+
+    /* Escala de tipos (clamp fluida) */
+    --tam-2xs: clamp(0.70rem, 0.68rem + 0.10vw, 0.75rem);
+    --tam-xs: clamp(0.78rem, 0.75rem + 0.15vw, 0.875rem);
+    --tam-sm: clamp(0.875rem, 0.83rem + 0.22vw, 1.00rem);
+    --tam-base: clamp(0.95rem, 0.89rem + 0.30vw, 1.125rem);
+    --tam-lg: clamp(1.10rem, 1.00rem + 0.50vw, 1.375rem);
+    --tam-xl: clamp(1.35rem, 1.15rem + 1.00vw, 2.00rem);
+    --tam-2xl: clamp(1.75rem, 1.35rem + 2.00vw, 3.25rem);
+    --tam-3xl: clamp(2.25rem, 1.60rem + 3.25vw, 4.50rem);
+
+    /* Espaçamento - grade 4px */
+    --esp-1: 4px;
+    --esp-2: 8px;
+    --esp-3: 12px;
+    --esp-4: 16px;
+    --esp-5: 20px;
+    --esp-6: 24px;
+    --esp-8: 32px;
+    --esp-10: 40px;
+    --esp-12: 48px;
+    --esp-16: 64px;
+    --esp-20: 80px;
+
+    /* Raio aninhado */
+    --raio-sm: 8px;
+    --raio-md: 12px;
+    --raio-lg: 16px;
+    --raio-xl: 20px;
+    --raio-2xl: 28px;
+
+    /* Transições */
+    --trans-rapida: 120ms ease-out;
+    --trans-padrao: 200ms ease-out;
+    --trans-lenta: 350ms ease-out;
+}
+
+/* Tema claro - opcional via prefers-color-scheme */
+@media (prefers-color-scheme: light) {
+    :root {
+        --bg: #fafafa;
+        --bg-elevated: #ffffff;
+        --bg-card: #f5f5f5;
+        --border: #e5e5e5;
+        --border-strong: #d4d4d4;
+        --fg: #171717;
+        --fg-muted: #525252;
+        --fg-subtle: #737373;
+        --accent: #d94a2b;
+        --accent-hover: #b83e24;
+        --accent-soft: rgba(217, 74, 43, 0.12);
+    }
+}
+
+/* Grade pontilhada sutil */
+.stApp::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background-image: radial-gradient(circle, var(--border) 1px, transparent 1px);
+    background-size: 40px 40px;
+    opacity: 0.03;
+    pointer-events: none;
+    z-index: 0;
+}
+
+/* Reset base Streamlit */
+.stApp {
+    background-color: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-ui);
+    font-size: var(--tam-base);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+/* Tipografia */
+h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    line-height: 1.15;
+    color: var(--fg);
+    letter-spacing: -0.02em;
+}
+
+h1 { font-size: var(--tam-3xl); }
+h2 { font-size: var(--tam-2xl); }
+h3 { font-size: var(--tam-xl); }
+h4 { font-size: var(--tam-lg); }
+
+p, li, span, div { font-family: var(--font-ui); }
+
+/* Números em mono */
+[data-testid="stMetricValue"],
+[data-testid="stMetricDelta"],
+.stDataFrame code,
+code,
+kbd,
+pre,
+.samp {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+}
+
+/* Sidebar */
+section[data-testid="stSidebar"] {
+    background: var(--bg-elevated);
+    border-right: 1px solid var(--border);
+    padding: var(--esp-6) var(--esp-4);
+}
+
+section[data-testid="stSidebar"] .stMarkdown h1,
+section[data-testid="stSidebar"] .stMarkdown h2,
+section[data-testid="stSidebar"] .stMarkdown h3 {
+    font-family: var(--font-display);
+}
+
+section[data-testid="stSidebar"] .stMarkdown hr {
+    border-color: var(--border);
+    margin: var(--esp-6) 0;
+}
+
+/* Métricas */
+[data-testid="stMetric"] {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--raio-lg);
+    padding: var(--esp-5) var(--esp-6);
+    transition: border-color var(--trans-padrao), box-shadow var(--trans-padrao);
+}
+
+[data-testid="stMetric"]:hover {
+    border-color: var(--border-strong);
+    box-shadow: 0 4px 24px rgba(0,0,0,0.3);
+}
+
+[data-testid="stMetricLabel"] {
+    font-family: var(--font-ui);
+    font-size: var(--tam-sm);
+    color: var(--fg-muted);
+    font-weight: 400;
+}
+
+[data-testid="stMetricValue"] {
+    font-family: var(--font-mono);
+    font-size: var(--tam-2xl);
+    font-weight: 500;
+    color: var(--fg);
+}
+
+[data-testid="stMetricDelta"] {
+    font-family: var(--font-mono);
+    font-size: var(--tam-sm);
+}
+
+/* Botões */
+.stButton > button {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: var(--raio-md);
+    font-family: var(--font-ui);
+    font-size: var(--tam-sm);
+    font-weight: 500;
+    padding: var(--esp-3) var(--esp-5);
+    transition: background-color var(--trans-rapida), transform var(--trans-rapida);
+}
+
+.stButton > button:hover {
+    background: var(--accent-hover);
+    transform: translateY(-1px);
+}
+
+.stButton > button:active {
+    transform: translateY(0);
+}
+
+.stButton > button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+.stDownloadButton > button {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: var(--raio-md);
+    font-family: var(--font-ui);
+    font-size: var(--tam-sm);
+    font-weight: 500;
+    padding: var(--esp-3) var(--esp-5);
+}
+
+.stDownloadButton > button:hover {
+    background: var(--accent-hover);
+}
+
+/* Tabs */
+.stTabs [data-baseweb="tab-list"] {
+    gap: var(--esp-2);
+    background: transparent;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 0;
+}
+
+.stTabs [data-baseweb="tab"] {
+    background: transparent;
+    border: none;
+    border-radius: var(--raio-sm) var(--raio-sm) 0 0;
+    color: var(--fg-muted);
+    font-family: var(--font-ui);
+    font-size: var(--tam-sm);
+    font-weight: 500;
+    padding: var(--esp-3) var(--esp-4);
+    transition: color var(--trans-rapida);
+}
+
+.stTabs [data-baseweb="tab"]:hover {
+    color: var(--fg);
+}
+
+.stTabs [aria-selected="true"] {
+    color: var(--accent) !important;
+    background: var(--accent-soft);
+}
+
+.stTabs [aria-selected="true"]::after {
+    content: "";
+    position: absolute;
+    bottom: -1px;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: var(--accent);
+    border-radius: 2px 2px 0 0;
+}
+
+/* Expander */
+div[data-testid="stExpander"] details {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--raio-lg);
+    overflow: hidden;
+}
+
+div[data-testid="stExpander"] summary {
+    font-family: var(--font-ui);
+    font-size: var(--tam-base);
+    font-weight: 500;
+    padding: var(--esp-4) var(--esp-5);
+    color: var(--fg);
+}
+
+div[data-testid="stExpander"] summary:hover {
+    background: var(--bg-elevated);
+}
+
+/* DataFrame */
+.stDataFrame {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--raio-lg);
+    overflow: hidden;
+}
+
+.stDataFrame [data-testid="stTable"] {
+    font-family: var(--font-ui);
+    font-size: var(--tam-sm);
+}
+
+.stDataFrame th {
+    background: var(--bg-elevated);
+    color: var(--fg-subtle);
+    font-family: var(--font-ui);
+    font-size: var(--tam-xs);
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    border-bottom: 1px solid var(--border);
+    padding: var(--esp-3) var(--esp-4);
+}
+
+.stDataFrame td {
+    border-bottom: 1px solid var(--border);
+    padding: var(--esp-2) var(--esp-4);
+    color: var(--fg);
+}
+
+.stDataFrame tr:last-child td {
+    border-bottom: none;
+}
+
+.stDataFrame tr:hover td {
+    background: var(--bg-elevated);
+}
+
+/* Inputs */
+.stTextInput input,
+.stNumberInput input,
+.stSelectbox div[data-baseweb="select"],
+.stSlider,
+.stMultiSelect div[data-baseweb="select"] {
+    font-family: var(--font-ui) !important;
+    font-size: var(--tam-sm) !important;
+}
+
+.stTextInput input,
+.stNumberInput input {
+    background: var(--bg-card) !important;
+    border: 1px solid var(--border) !important;
+    border-radius: var(--raio-md) !important;
+    color: var(--fg) !important;
+    padding: var(--esp-2) var(--esp-4) !important;
+}
+
+.stTextInput input:focus,
+.stNumberInput input:focus {
+    border-color: var(--accent) !important;
+    box-shadow: 0 0 0 3px var(--accent-soft) !important;
+}
+
+.stSelectbox div[data-baseweb="select"] > div {
+    background: var(--bg-card) !important;
+    border: 1px solid var(--border) !important;
+    border-radius: var(--raio-md) !important;
+    color: var(--fg) !important;
+}
+
+.stSlider [data-testid="stThumbValue"] {
+    background: var(--accent) !important;
+    color: #fff !important;
+    font-family: var(--font-mono) !important;
+    font-size: var(--tam-xs) !important;
+    border-radius: var(--raio-sm) !important;
+    padding: 2px 6px !important;
+}
+
+.stSlider [role="slider"] {
+    background: var(--accent) !important;
+}
+
+.stCheckbox label {
+    font-family: var(--font-ui) !important;
+    font-size: var(--tam-sm) !important;
+    color: var(--fg) !important;
+}
+
+/* Alert/Info/Warning/Error */
+.stAlert {
+    background: var(--bg-card) !important;
+    border: 1px solid var(--border) !important;
+    border-radius: var(--raio-lg) !important;
+    padding: var(--esp-4) var(--esp-5) !important;
+    color: var(--fg) !important;
+}
+
+.stInfo {
+    border-left: 3px solid var(--accent) !important;
+}
+
+.stSuccess {
+    border-left: 3px solid var(--ok) !important;
+}
+
+.stWarning {
+    border-left: 3px solid var(--warn) !important;
+}
+
+.stError {
+    border-left: 3px solid var(--danger) !important;
+}
+
+/* Caption / small text */
+.stCaption, .stMarkdown small, caption {
+    font-family: var(--font-ui);
+    font-size: var(--tam-xs);
+    color: var(--fg-subtle);
+    line-height: 1.5;
+}
+
+/* Horizontal rule */
+hr {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: var(--esp-8) 0;
+}
+
+/* Plotly charts container */
+.stPlotlyChart {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--raio-lg);
+    padding: var(--esp-4);
+    margin: var(--esp-4) 0;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+::-webkit-scrollbar-track {
+    background: var(--bg);
+}
+::-webkit-scrollbar-thumb {
+    background: var(--border-strong);
+    border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: var(--fg-subtle);
+}
+
+/* Respeita prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+/* Badges estilo pílula para vereditos */
+.badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px var(--esp-3);
+    border-radius: 999px;
+    font-family: var(--font-ui);
+    font-size: var(--tam-xs);
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+}
+
+.badge-adotado {
+    background: rgba(22, 163, 74, 0.15);
+    color: #22c55e;
+    border: 1px solid rgba(22, 163, 74, 0.3);
+}
+
+.badge-baseline {
+    background: rgba(245, 158, 11, 0.15);
+    color: #fbbf24;
+    border: 1px solid rgba(245, 158, 11, 0.3);
+}
+
+.badge-rejeitado {
+    background: rgba(239, 68, 68, 0.15);
+    color: #f87171;
+    border: 1px solid rgba(239, 68, 68, 0.3);
+}
+
+/* Animação de entrada suave para elementos */
+@keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.reveal {
+    animation: fadeInUp var(--trans-lenta) ease-out both;
+}
+
+.reveal-delay-1 { animation-delay: 80ms; }
+.reveal-delay-2 { animation-delay: 160ms; }
+.reveal-delay-3 { animation-delay: 240ms; }
+.reveal-delay-4 { animation-delay: 320ms; }
+
+@media (prefers-reduced-motion: reduce) {
+    .reveal {
+        animation: none !important;
+        opacity: 1 !important;
+        transform: none !important;
+    }
+}
+</style>
+""",
     unsafe_allow_html=True,
 )
 
-# Cor de destaque para elementos interativos
-COR_DESTACE = "#d94a2b"
+# Carregamento de fontes via preconnect
 st.markdown(
-    f"""
-    <style>
-    .stButton > button {{ background-color: {COR_DESTACE}; color: #fff; border: none; }}
-    .stButton > button:hover {{ background-color: #b83e24; }}
-    .st-download-button > button {{ background-color: {COR_DESTACE}; color: #fff; }}
-    </style>
-    """,
+    """
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet>
+""",
     unsafe_allow_html=True,
 )
 
@@ -78,7 +563,10 @@ manifest = dados.get("manifest", {})
 
 # Sidebar
 with st.sidebar:
-    st.title("↩ FicaMais")
+    st.markdown(
+        '<h1 style="font-family: var(--font-display); font-size: var(--tam-xl); margin-bottom: var(--esp-2);">↩ FicaMais</h1>',
+        unsafe_allow_html=True,
+    )
     st.caption("Dashboard público — Fase 6")
     st.markdown("---")
 
@@ -93,21 +581,27 @@ with st.sidebar:
         "Fase 6": "Dashboard Público (Atual)",
     }
     for k, v in fases_status.items():
-        if k in ["Fase 6"]:
-            st.markdown(f"**{k}** — {v} 🟢")
+        if k == "Fase 6":
+            st.markdown(f'<span class="badge badge-adotado">{k}</span> — {v}', unsafe_allow_html=True)
         elif k in ["Fase 0", "Fase 1", "Fase 2", "Fase 3", "Fase 4", "Fase 5"]:
-            st.markdown(f"{k} — {v} ✅")
+            st.markdown(f'{k} — {v} ✅')
         else:
-            st.markdown(f"{k} — {v} ⏳")
+            st.markdown(f'{k} — {v} ⏳')
 
     st.markdown("---")
-    st.markdown("**Dados:** Olist Brazilian E-commerce (público)")
-    st.markdown("**Validação:** Temporal, point-in-time")
-    st.markdown("**Sem alegação causal sem randomização**")
+    st.caption("**Dados:** Olist Brazilian E-commerce (público)")
+    st.caption("**Validação:** Temporal, point-in-time")
+    st.caption("**Sem alegação causal sem randomização**")
 
 # Título principal
-st.title("↩ FicaMais")
-st.subheader("Retenção, Recompra, Valor Futuro e Políticas de Incentivo no E-commerce Brasileiro")
+st.markdown(
+    '<h1 class="reveal">↩ FicaMais</h1>',
+    unsafe_allow_html=True,
+)
+st.markdown(
+    '<p class="reveal reveal-delay-1" style="font-size: var(--tam-lg); color: var(--fg-muted); max-width: 70ch;">Retenção, Recompra, Valor Futuro e Políticas de Incentivo no E-commerce Brasileiro</p>',
+    unsafe_allow_html=True,
+)
 st.info(
     "Dashboard público da Fase 6 lendo **apenas artefatos agregados** (artifacts/*.json) "
     "e camada SQL DuckDB (quando dados brutos disponíveis localmente). "
@@ -128,7 +622,7 @@ aba_visao, aba_recompra, aba_valor_rec, aba_politicas, aba_sql = st.tabs([
 # ABA 1: VISÃO GERAL
 # ============================================================
 with aba_visao:
-    st.markdown("## Visão Geral do Projeto")
+    st.markdown('<h2 class="reveal">Visão Geral do Projeto</h2>', unsafe_allow_html=True)
 
     col1, col2, col3, col4 = st.columns(4)
 
@@ -155,22 +649,22 @@ with aba_visao:
     st.markdown("---")
 
     # Resumo das decisões
-    st.markdown("### Decisões Principais por Fase")
+    st.markdown('<h3 class="reveal reveal-delay-1">Decisões Principais por Fase</h3>', unsafe_allow_html=True)
 
     decisoes = [
         ("Fase 1", "Coortes mensais com censura explícita; Baselines RFM/Frequência/Recência; Kaplan-Meier puro"),
-        ("Fase 2 (90d)", "✅ Modelo logístico calibrado **adotado** (supera baseline frequência)"),
-        ("Fase 2 (180d)", "❌ Modelo **rejeitado** — Baseline RFM venceu"),
+        ("Fase 2 (90d)", '<span class="badge badge-adotado">Adotado</span> Modelo logístico calibrado supera baseline frequência'),
+        ("Fase 2 (180d)", '<span class="badge badge-baseline">Baseline venceu</span> Modelo rejeitado — Baseline RFM venceu'),
         ("Fase 3", "Modelo duas-partes (P(recompra) × E[valor|recompra]) vs Regressão direta; Baselines transparentes"),
         ("Fase 4", "Baseline repetição vence candidatos (Markov, SVD, Item-Item) — NDCG@10 e Recall@10"),
-        ("Fase 5", "10 políticas simuladas; **nenhuma aprovada para produção** sem teste A/B; Segmentar por valor esperado domina aleatória"),
+        ("Fase 5", "10 políticas simuladas; <span class=\"badge badge-rejeitado\">Nenhuma aprovada</span> sem teste A/B; Segmentar por valor esperado domina aleatória"),
     ]
 
-    for fase, desc in decisoes:
-        st.markdown(f"**{fase}:** {desc}")
+    for i, (fase, desc) in enumerate(decisoes):
+        st.markdown(f'<p class="reveal reveal-delay-{min(i+2, 4)}"><strong>{fase}:</strong> {desc}</p>', unsafe_allow_html=True)
 
     # Métricas chave
-    st.markdown("### Métricas-Chave (Auditadas)")
+    st.markdown('<h3 class="reveal reveal-delay-1">Métricas-Chave (Auditadas)</h3>', unsafe_allow_html=True)
 
     cols = st.columns(3)
     with cols[0]:
@@ -213,13 +707,13 @@ with aba_visao:
 # ABA 2: RECOMPRA & KAPLAN-MEIER
 # ============================================================
 with aba_recompra:
-    st.markdown("## Recompra & Kaplan-Meier (Fase 1)")
+    st.markdown('<h2 class="reveal">Recompra & Kaplan-Meier (Fase 1)</h2>', unsafe_allow_html=True)
 
     if not fase1 or "baselines_por_horizonte" not in fase1:
         st.warning("Dados da Fase 1 não carregados.")
     else:
         # Kaplan-Meier Curve
-        st.markdown("### Curva de Kaplan-Meier — Sobrevivência até Recompra")
+        st.markdown('<h3 class="reveal reveal-delay-1">Curva de Kaplan-Meier — Sobrevivência até Recompra</h3>', unsafe_allow_html=True)
         if "kaplan_meier" in fase1 and "pontos_avaliacao" in fase1["kaplan_meier"]:
             km_pontos = fase1["kaplan_meier"]["pontos_avaliacao"]
 
@@ -242,14 +736,15 @@ with aba_recompra:
                 y=df_km["Sobrevivência S(t)"],
                 mode="lines+markers",
                 name="Sobrevivência S(t)",
-                line={"color": "#00d4aa", "width": 3},
+                line={"color": "#d94a2b", "width": 3},
+                marker={"size": 6, "color": "#d94a2b"},
             ))
             fig_km.add_trace(go.Scatter(
                 x=df_km["Tempo (dias)"],
                 y=df_km["CI S(t) Sup"],
                 mode="lines",
                 name="IC 95% Sup",
-                line={"color": "#00d4aa", "width": 1, "dash": "dot"},
+                line={"color": "#d94a2b", "width": 1, "dash": "dot"},
                 showlegend=False,
             ))
             fig_km.add_trace(go.Scatter(
@@ -258,16 +753,22 @@ with aba_recompra:
                 mode="lines",
                 name="IC 95% Inf",
                 fill="tonexty",
-                fillcolor="rgba(0, 212, 170, 0.1)",
-                line={"color": "#00d4aa", "width": 1, "dash": "dot"},
+                fillcolor="rgba(217, 74, 43, 0.1)",
+                line={"color": "#d94a2b", "width": 1, "dash": "dot"},
                 showlegend=False,
             ))
             fig_km.update_layout(
                 template="plotly_dark",
+                plot_bgcolor="rgba(0,0,0,0)",
+                paper_bgcolor="rgba(0,0,0,0)",
+                font={"family": "Inter, system-ui, sans-serif", "color": "#fafafa"},
                 xaxis_title="Dias desde primeira compra",
                 yaxis_title="Probabilidade de Sobrevivência",
-                yaxis={"range": [0.95, 1.0]},
+                yaxis={"range": [0.95, 1.0], "gridcolor": "rgba(255,255,255,0.05)"},
+                xaxis={"gridcolor": "rgba(255,255,255,0.05)"},
                 height=400,
+                legend={"orientation": "h", "y": 1.02, "x": 0},
+                margin={"l": 60, "r": 20, "t": 20, "b": 50},
             )
             st.plotly_chart(fig_km, use_container_width=True)
 
@@ -280,7 +781,7 @@ with aba_recompra:
         st.markdown("---")
 
         # Baselines por horizonte
-        st.markdown("### Taxas de Recompra por Horizonte (Baselines Fase 1)")
+        st.markdown('<h3 class="reveal reveal-delay-1">Taxas de Recompra por Horizonte (Baselines Fase 1)</h3>', unsafe_allow_html=True)
 
         col_horizonte = st.selectbox("Horizonte", ["90", "180"], index=1)
         baselines = fase1["baselines_por_horizonte"][col_horizonte]
@@ -333,10 +834,10 @@ with aba_recompra:
 # ABA 3: VALOR & RECOMENDAÇÃO
 # ============================================================
 with aba_valor_rec:
-    st.markdown("## Valor Futuro Esperado (Fase 3) & Recomendação de Categoria (Fase 4)")
+    st.markdown('<h2 class="reveal">Valor Futuro Esperado (Fase 3) & Recomendação de Categoria (Fase 4)</h2>', unsafe_allow_html=True)
 
     # --- FASE 3 ---
-    st.markdown("### Fase 3 — Valor Futuro Esperado (CLV)")
+    st.markdown('<h3 class="reveal reveal-delay-1">Fase 3 — Valor Futuro Esperado (CLV)</h3>', unsafe_allow_html=True)
 
     if not fase3 or "resultados_por_horizonte" not in fase3:
         st.warning("Dados da Fase 3 não carregados.")
@@ -381,7 +882,14 @@ with aba_valor_rec:
                 # Adoção
                 if "adocao" in res:
                     adocao = res["adocao"]
-                    st.markdown(f"**Decisão de Adoção:** {adocao.get('decisao', '—')}")
+                    decisao_texto = adocao.get('decisao', '—')
+                    if "adotado" in decisao_texto.lower():
+                        badge_class = "badge-adotado"
+                    elif "baseline" in decisao_texto.lower():
+                        badge_class = "badge-baseline"
+                    else:
+                        badge_class = "badge-rejeitado"
+                    st.markdown(f"**Decisão de Adoção:** <span class=\"badge {badge_class}\">{decisao_texto}</span>", unsafe_allow_html=True)
                     if "motivo" in adocao:
                         st.caption(f"Motivo: {adocao['motivo']}")
 
@@ -391,7 +899,6 @@ with aba_valor_rec:
                     st.markdown("**Calibração por Decis (Teste Final):**")
                     df_cal = pd.DataFrame(cal_dec)
                     if not df_cal.empty:
-                        # Renomear colunas para exibição amigável
                         rename_map = {
                             "decis": "Decis",
                             "n": "N",
@@ -406,14 +913,21 @@ with aba_valor_rec:
     st.markdown("---")
 
     # --- FASE 4 ---
-    st.markdown("### Fase 4 — Recomendação de Categoria (Horizonte 180d)")
+    st.markdown('<h3 class="reveal reveal-delay-1">Fase 4 — Recomendação de Categoria (Horizonte 180d)</h3>', unsafe_allow_html=True)
 
     if not fase4 or "folds" not in fase4:
         st.warning("Dados da Fase 4 não carregados.")
     else:
         # Decisão final
         if "decisao" in fase4:
-            st.info(f"**Decisão:** {fase4['decisao']}")
+            decisao = fase4["decisao"]
+            if "baseline" in decisao.lower():
+                badge_class = "badge-baseline"
+            elif "adotado" in decisao.lower():
+                badge_class = "badge-adotado"
+            else:
+                badge_class = "badge-rejeitado"
+            st.markdown(f"**Decisão:** <span class=\"badge {badge_class}\">{decisao}</span>", unsafe_allow_html=True)
 
         if "selecao" in fase4:
             sel = fase4["selecao"]
@@ -453,9 +967,18 @@ with aba_valor_rec:
                     size="NOVIDADE_MEDIA",
                     title="Recall@10 vs NDCG@10 (tamanho = Novidade, cor = Cobertura Top-10)",
                     template="plotly_dark",
+                    color_continuous_scale=[[0, "#525252"], [1, "#d94a2b"]],
                 )
-                fig_rec.update_traces(textposition="top center")
-                fig_rec.update_layout(height=400)
+                fig_rec.update_traces(textposition="top center", marker={"line": {"width": 1, "color": "#fff"}})
+                fig_rec.update_layout(
+                    height=400,
+                    plot_bgcolor="rgba(0,0,0,0)",
+                    paper_bgcolor="rgba(0,0,0,0)",
+                    font={"family": "Inter, system-ui, sans-serif", "color": "#fafafa"},
+                    xaxis={"gridcolor": "rgba(255,255,255,0.05)"},
+                    yaxis={"gridcolor": "rgba(255,255,255,0.05)"},
+                    margin={"l": 60, "r": 20, "t": 50, "b": 50},
+                )
                 st.plotly_chart(fig_rec, use_container_width=True)
 
                 # Baseline Repetição detalhes
@@ -482,7 +1005,7 @@ with aba_valor_rec:
 # ABA 4: POLÍTICAS DE INCENTIVO
 # ============================================================
 with aba_politicas:
-    st.markdown("## Políticas de Incentivo — Simulação Fase 5")
+    st.markdown('<h2 class="reveal">Políticas de Incentivo — Simulação Fase 5</h2>', unsafe_allow_html=True)
 
     if not fase5:
         st.warning("Dados da Fase 5 não carregados.")
@@ -496,7 +1019,7 @@ with aba_politicas:
         # Parâmetros do cenário central
         if "cenario_central" in fase5:
             cen = fase5["cenario_central"]
-            st.markdown("### Cenário Central")
+            st.markdown('<h3 class="reveal reveal-delay-1">Cenário Central</h3>', unsafe_allow_html=True)
             cols = st.columns(4)
             cols[0].metric("Margem", f"{cen['margem']*100:.0f}%")
             cols[1].metric("Cupom (R$)", f"R$ {cen['cupom_reais']:.0f}")
@@ -509,7 +1032,7 @@ with aba_politicas:
             )
 
             # Tabela de políticas
-            st.markdown("### 10 Políticas Avaliadas")
+            st.markdown('<h3 class="reveal reveal-delay-1">10 Políticas Avaliadas</h3>', unsafe_allow_html=True)
             df_pol = obter_tabela_politicas(fase5)
             if not df_pol.empty:
                 st.dataframe(
@@ -532,11 +1055,20 @@ with aba_politicas:
                     x="Política",
                     y="Lucro / Ofertado (R$)",
                     color="Lucro / Ofertado (R$)",
-                    color_continuous_scale="RdYlGn",
+                    color_continuous_scale=[[0, "#ef4444"], [0.5, "#f59e0b"], [1, "#16a34a"]],
                     title="Lucro Incremental Esperado por Cliente Ofertado",
                     template="plotly_dark",
                 )
-                fig_pol.update_layout(height=400, xaxis_tickangle=-45)
+                fig_pol.update_layout(
+                    height=400,
+                    xaxis_tickangle=-45,
+                    plot_bgcolor="rgba(0,0,0,0)",
+                    paper_bgcolor="rgba(0,0,0,0)",
+                    font={"family": "Inter, system-ui, sans-serif", "color": "#fafafa"},
+                    xaxis={"gridcolor": "rgba(255,255,255,0.05)"},
+                    yaxis={"gridcolor": "rgba(255,255,255,0.05)"},
+                    margin={"l": 60, "r": 20, "t": 50, "b": 80},
+                )
                 st.plotly_chart(fig_pol, use_container_width=True)
 
                 # Gráfico ROI
@@ -545,20 +1077,29 @@ with aba_politicas:
                     x="Política",
                     y="ROI Cupom (%)",
                     color="ROI Cupom (%)",
-                    color_continuous_scale="RdYlGn",
+                    color_continuous_scale=[[0, "#ef4444"], [0.5, "#f59e0b"], [1, "#16a34a"]],
                     title="ROI do Cupom (%)",
                     template="plotly_dark",
                 )
-                fig_roi.update_layout(height=400, xaxis_tickangle=-45)
+                fig_roi.update_layout(
+                    height=400,
+                    xaxis_tickangle=-45,
+                    plot_bgcolor="rgba(0,0,0,0)",
+                    paper_bgcolor="rgba(0,0,0,0)",
+                    font={"family": "Inter, system-ui, sans-serif", "color": "#fafafa"},
+                    xaxis={"gridcolor": "rgba(255,255,255,0.05)"},
+                    yaxis={"gridcolor": "rgba(255,255,255,0.05)"},
+                    margin={"l": 60, "r": 20, "t": 50, "b": 80},
+                )
                 st.plotly_chart(fig_roi, use_container_width=True)
 
             # Decisão
             st.markdown("---")
-            st.error(f"**Decisão Final:** {fase5.get('decisao', '—')}")
+            st.error(f"**Decisão Final:** <span class=\"badge badge-rejeitado\">{fase5.get('decisao', '—')}</span>", unsafe_allow_html=True)
 
         # Desenho A/B
         st.markdown("---")
-        st.markdown("### Desenho de Teste A/B (Power Analysis)")
+        st.markdown('<h3 class="reveal reveal-delay-1">Desenho de Teste A/B (Power Analysis)</h3>', unsafe_allow_html=True)
 
         df_ab = obter_desenho_ab(fase5)
         if not df_ab.empty:
@@ -579,7 +1120,7 @@ with aba_politicas:
 
         # Simulador Interativo
         st.markdown("---")
-        st.markdown("### Simulador Interativo de Política (Exemplo)")
+        st.markdown('<h3 class="reveal reveal-delay-1">Simulador Interativo de Política (Exemplo)</h3>', unsafe_allow_html=True)
 
         col_sim1, col_sim2, col_sim3 = st.columns(3)
         with col_sim1:
@@ -641,7 +1182,8 @@ with aba_politicas:
                 taxa_resgate_condicional=taxa_resgate,
                 limiar_volta_sozinho=0.75,
             )
-            st.success(f"**Segmento:** {decisao.segmento}")
+            segmento_badge = "badge-adotado" if "ofertar" in decisao.acao.lower() else "badge-rejeitado"
+            st.success(f"**Segmento:** <span class=\"badge {segmento_badge}\">{decisao.segmento}</span>", unsafe_allow_html=True)
             st.write(f"**Ação recomendada:** {decisao.acao}")
             col_d1, col_d2, col_d3 = st.columns(3)
             col_d1.metric("Ganho Esperado", f"R$ {decisao.ganho_esperado:,.2f}")
@@ -661,14 +1203,14 @@ with aba_politicas:
 # ABA 5: CAMADA SQL DUCKDB
 # ============================================================
 with aba_sql:
-    st.markdown("## Camada SQL DuckDB — Consultas Agregadas")
+    st.markdown('<h2 class="reveal">Camada SQL DuckDB — Consultas Agregadas</h2>', unsafe_allow_html=True)
 
     if not sql_dados or "consultas" not in sql_dados:
         st.warning("Dados SQL não carregados. Execute `scripts/executar_sql.py` localmente.")
     else:
         consultas = sql_dados["consultas"]
 
-        for nome_sql, resultado in consultas.items():
+        for i, (nome_sql, resultado) in enumerate(consultas.items()):
             with st.expander(f"📄 {nome_sql}.sql"):
                 if isinstance(resultado, dict) and "erro" in resultado:
                     st.error(f"Erro ao executar: {resultado['erro']}")

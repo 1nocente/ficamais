@@ -1,7 +1,7 @@
 /* ============================================================
    FicaMais — Scripts de Interação
-   Entrada de seção, KPI contando, gráfico desenhando
-   Respeita prefers-reduced-motion
+   Entrada de seção, KPI contando, gráficos desenhando,
+   hover com resposta, respeita prefers-reduced-motion
    ============================================================ */
 
 (function() {
@@ -15,6 +15,7 @@
 
   function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
   function easeOutQuart(t) { return 1 - Math.pow(1 - t, 4); }
+  function easeOutExpo(t) { return t === 1 ? 1 : 1 - Math.pow(2, -10 * t); }
 
   function animateValue(el, start, end, duration, formatter) {
     if (prefersReducedMotion) {
@@ -30,6 +31,16 @@
       if (progress < 1) requestAnimationFrame(tick);
     }
     requestAnimationFrame(tick);
+  }
+
+  function formatNumber(num) {
+    if (num >= 1000) {
+      return num.toLocaleString('pt-BR', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+    }
+    if (num % 1 !== 0) {
+      return num.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+    return num.toLocaleString('pt-BR');
   }
 
   // ============================================================
@@ -49,7 +60,7 @@
           observer.unobserve(entry.target);
         }
       });
-    }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+    }, { threshold: 0.12, rootMargin: '0px 0px -60px 0px' });
 
     document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
   }
@@ -75,7 +86,7 @@
         if (entry.isIntersecting) {
           const el = entry.target;
           const target = parseFloat(el.dataset.count);
-          animateValue(el, 0, target, 1800, formatNumber);
+          animateValue(el, 0, target, 1600, formatNumber);
           observer.unobserve(el);
         }
       });
@@ -84,18 +95,8 @@
     kpis.forEach(el => observer.observe(el));
   }
 
-  function formatNumber(num) {
-    if (num >= 1000) {
-      return num.toLocaleString('pt-BR', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
-    }
-    if (num % 1 !== 0) {
-      return num.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    }
-    return num.toLocaleString('pt-BR');
-  }
-
   // ============================================================
-  // Kaplan-Meier Chart
+  // Kaplan-Meier Chart — desenha ao rolar
   // ============================================================
 
   function initKMChart() {
@@ -103,37 +104,44 @@
     if (!canvas) return;
 
     const ctx = canvas.getContext('2d');
-    const dpr = window.devicePixelRatio || 1;
 
     // Dados reais do artefato Fase 1
     const data = {
       dias: [0, 30, 90, 180, 365],
       sobrevivencia: [100, 98.43, 97.83, 97.21, 96.15],
-      // Recompra acumulada = 100 - sobrevivencia
       recompra: [0, 1.57, 2.17, 2.79, 3.85]
     };
 
-    function drawChart() {
+    function getCSSVars() {
+      const style = getComputedStyle(document.documentElement);
+      return {
+        accent: style.getPropertyValue('--cor-destaque').trim(),
+        grid: style.getPropertyValue('--cor-borda').trim(),
+        text: style.getPropertyValue('--cor-texto-secundario').trim(),
+        textPrimary: style.getPropertyValue('--cor-texto-primario').trim(),
+      };
+    }
+
+    function drawChart(progress = 1) {
       const rect = canvas.getBoundingClientRect();
       const width = rect.width;
       const height = rect.height;
+      const dpr = window.devicePixelRatio || 1;
 
       canvas.width = width * dpr;
       canvas.height = height * dpr;
       ctx.scale(dpr, dpr);
-
-      // Limpar
       ctx.clearRect(0, 0, width, height);
 
-      const padding = { top: 24, right: 24, bottom: 40, left: 56 };
+      const vars = getCSSVars();
+      const padding = { top: 28, right: 28, bottom: 48, left: 64 };
       const plotW = width - padding.left - padding.right;
       const plotH = height - padding.top - padding.bottom;
+      const maxY = 5; // escala 0-5% para recompra acumulada
 
-      // Eixos
-      ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--cor-borda').trim();
+      // Grade horizontal
+      ctx.strokeStyle = vars.grid;
       ctx.lineWidth = 1;
-
-      // Grade horizontal (4 linhas)
       for (let i = 0; i <= 4; i++) {
         const y = padding.top + (plotH / 4) * i;
         ctx.beginPath();
@@ -142,7 +150,7 @@
         ctx.stroke();
       }
 
-      // Grade vertical (5 pontos)
+      // Grade vertical
       for (let i = 0; i < data.dias.length; i++) {
         const x = padding.left + (plotW / (data.dias.length - 1)) * i;
         ctx.beginPath();
@@ -151,173 +159,83 @@
         ctx.stroke();
       }
 
-      // Linha da curva (step function para Kaplan-Meier)
-      const accentColor = getComputedStyle(document.documentElement).getPropertyValue('--cor-destaque').trim();
-      ctx.strokeStyle = accentColor;
-      ctx.lineWidth = 3;
+      // Linha da curva (step function Kaplan-Meier) - animada
+      ctx.strokeStyle = vars.accent;
+      ctx.lineWidth = 3.5;
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
 
       ctx.beginPath();
-      data.dias.forEach((dia, i) => {
+      const visiblePoints = prefersReducedMotion ? data.dias.length : Math.max(1, Math.ceil(data.dias.length * progress));
+      for (let i = 0; i < visiblePoints; i++) {
         const x = padding.left + (plotW / (data.dias.length - 1)) * i;
-        const y = padding.top + plotH - (data.recompra[i] / 5) * plotH; // escala 0-5%
+        const y = padding.top + plotH - (data.recompra[i] / maxY) * plotH;
         if (i === 0) ctx.moveTo(x, y);
         else {
-          // Step: linha horizontal do ponto anterior
           const prevX = padding.left + (plotW / (data.dias.length - 1)) * (i - 1);
-          ctx.lineTo(x, padding.top + plotH - (data.recompra[i - 1] / 5) * plotH);
+          const prevY = padding.top + plotH - (data.recompra[i - 1] / maxY) * plotH;
+          ctx.lineTo(x, prevY);
           ctx.lineTo(x, y);
         }
-      });
+      }
       ctx.stroke();
 
-      // Pontos
-      ctx.fillStyle = accentColor;
-      data.dias.forEach((dia, i) => {
+      // Pontos visíveis
+      ctx.fillStyle = vars.accent;
+      for (let i = 0; i < visiblePoints; i++) {
         const x = padding.left + (plotW / (data.dias.length - 1)) * i;
-        const y = padding.top + plotH - (data.recompra[i] / 5) * plotH;
+        const y = padding.top + plotH - (data.recompra[i] / maxY) * plotH;
         ctx.beginPath();
-        ctx.arc(x, y, 5, 0, Math.PI * 2);
+        ctx.arc(x, y, 6, 0, Math.PI * 2);
         ctx.fill();
-      });
-
-      // Rótulos eixo X
-      ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--cor-texto-secundario').trim();
-      ctx.font = '12px Inter, system-ui, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'top';
-      data.dias.forEach((dia, i) => {
-        const x = padding.left + (plotW / (data.dias.length - 1)) * i;
-        const label = i === 0 ? 'Início' : `${dia}d`;
-        ctx.fillText(label, x, padding.top + plotH + 8);
-      });
-
-      // Rótulos eixo Y
-      ctx.textAlign = 'right';
-      ctx.textBaseline = 'middle';
-      for (let i = 0; i <= 4; i++) {
-        const y = padding.top + (plotH / 4) * i;
-        const val = (5 - i * 1.25).toFixed(1);
-        ctx.fillText(`${val}%`, padding.left - 10, y);
       }
 
-      // Título do eixo Y
-      ctx.save();
-      ctx.translate(16, height / 2);
-      ctx.rotate(-Math.PI / 2);
-      ctx.textAlign = 'center';
-      ctx.fillText('Recompra acumulada (%)', 0, 0);
-      ctx.restore();
+      // Rótulos (aparecem no final da animação)
+      if (progress === 1) {
+        ctx.fillStyle = vars.text;
+        ctx.font = '13px Inter, system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        data.dias.forEach((dia, i) => {
+          const x = padding.left + (plotW / (data.dias.length - 1)) * i;
+          const label = i === 0 ? 'Início' : `${dia}d`;
+          ctx.fillText(label, x, padding.top + plotH + 10);
+        });
+
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        for (let i = 0; i <= 4; i++) {
+          const y = padding.top + (plotH / 4) * i;
+          const val = (maxY - i * 1.25).toFixed(1);
+          ctx.fillText(`${val}%`, padding.left - 12, y);
+        }
+
+        // Título eixo Y
+        ctx.save();
+        ctx.translate(18, height / 2);
+        ctx.rotate(-Math.PI / 2);
+        ctx.textAlign = 'center';
+        ctx.font = '13px Inter, system-ui, sans-serif';
+        ctx.fillText('Recompra acumulada (%)', 0, 0);
+        ctx.restore();
+      }
     }
 
-    // Animação de desenho da linha
+    // Animação de desenho
     function animateChart() {
       if (prefersReducedMotion) {
         drawChart();
         return;
       }
 
-      const rect = canvas.getBoundingClientRect();
-      const width = rect.width;
-      const height = rect.height;
-      const padding = { top: 24, right: 24, bottom: 40, left: 56 };
-      const plotW = width - padding.left - padding.right;
-      const plotH = height - padding.top - padding.bottom;
-
-      const accentColor = getComputedStyle(document.documentElement).getPropertyValue('--cor-destaque').trim();
-      const gridColor = getComputedStyle(document.documentElement).getPropertyValue('--cor-borda').trim();
-      const textColor = getComputedStyle(document.documentElement).getPropertyValue('--cor-texto-secundario').trim();
-
       let progress = 0;
-      const duration = 1500;
+      const duration = 1400;
       const startTime = performance.now();
 
       function drawFrame(now) {
         progress = Math.min((now - startTime) / duration, 1);
-        const eased = easeOutCubic(progress);
-
-        const dpr = window.devicePixelRatio || 1;
-        canvas.width = width * dpr;
-        canvas.height = height * dpr;
-        ctx.scale(dpr, dpr);
-        ctx.clearRect(0, 0, width, height);
-
-        // Grade (sempre visível)
-        ctx.strokeStyle = gridColor;
-        ctx.lineWidth = 1;
-        for (let i = 0; i <= 4; i++) {
-          const y = padding.top + (plotH / 4) * i;
-          ctx.beginPath();
-          ctx.moveTo(padding.left, y);
-          ctx.lineTo(padding.left + plotW, y);
-          ctx.stroke();
-        }
-        for (let i = 0; i < data.dias.length; i++) {
-          const x = padding.left + (plotW / (data.dias.length - 1)) * i;
-          ctx.beginPath();
-          ctx.moveTo(x, padding.top);
-          ctx.lineTo(x, padding.top + plotH);
-          ctx.stroke();
-        }
-
-        // Linha animada
-        ctx.strokeStyle = accentColor;
-        ctx.lineWidth = 3;
-        ctx.lineCap = 'round';
-        ctx.lineJoin = 'round';
-        ctx.beginPath();
-
-        const visiblePoints = Math.max(1, Math.ceil(data.dias.length * eased));
-        for (let i = 0; i < visiblePoints; i++) {
-          const x = padding.left + (plotW / (data.dias.length - 1)) * i;
-          const y = padding.top + plotH - (data.recompra[i] / 5) * plotH;
-          if (i === 0) ctx.moveTo(x, y);
-          else {
-            const prevX = padding.left + (plotW / (data.dias.length - 1)) * (i - 1);
-            const prevY = padding.top + plotH - (data.recompra[i - 1] / 5) * plotH;
-            ctx.lineTo(x, prevY);
-            ctx.lineTo(x, y);
-          }
-        }
-        ctx.stroke();
-
-        // Pontos visíveis
-        ctx.fillStyle = accentColor;
-        for (let i = 0; i < visiblePoints; i++) {
-          const x = padding.left + (plotW / (data.dias.length - 1)) * i;
-          const y = padding.top + plotH - (data.recompra[i] / 5) * plotH;
-          ctx.beginPath();
-          ctx.arc(x, y, 5, 0, Math.PI * 2);
-          ctx.fill();
-        }
-
-        // Rótulos (aparecem no final)
-        if (progress === 1) {
-          ctx.fillStyle = textColor;
-          ctx.font = '12px Inter, system-ui, sans-serif';
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'top';
-          data.dias.forEach((dia, i) => {
-            const x = padding.left + (plotW / (data.dias.length - 1)) * i;
-            const label = i === 0 ? 'Início' : `${dia}d`;
-            ctx.fillText(label, x, padding.top + plotH + 8);
-          });
-          ctx.textAlign = 'right';
-          ctx.textBaseline = 'middle';
-          for (let i = 0; i <= 4; i++) {
-            const y = padding.top + (plotH / 4) * i;
-            const val = (5 - i * 1.25).toFixed(1);
-            ctx.fillText(`${val}%`, padding.left - 10, y);
-          }
-          ctx.save();
-          ctx.translate(16, height / 2);
-          ctx.rotate(-Math.PI / 2);
-          ctx.textAlign = 'center';
-          ctx.fillText('Recompra acumulada (%)', 0, 0);
-          ctx.restore();
-        }
-
+        const eased = easeOutExpo(progress);
+        drawChart(eased);
         if (progress < 1) requestAnimationFrame(drawFrame);
       }
 
@@ -335,7 +253,7 @@
             observer.unobserve(entry.target);
           }
         });
-      }, { threshold: 0.3 });
+      }, { threshold: 0.25 });
       observer.observe(canvas);
     }
 
@@ -347,6 +265,65 @@
         if (prefersReducedMotion) drawChart();
         else animateChart();
       }, 150);
+    });
+
+    // Redraw em mudança de tema
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+      if (prefersReducedMotion) drawChart();
+      else animateChart();
+    });
+  }
+
+  // ============================================================
+  // Barras animadas para Incentivo (lucro negativo / uplift)
+  // ============================================================
+
+  function initIncentivoBars() {
+    const tables = document.querySelectorAll('.incentivo-table');
+    if (!tables.length) return;
+
+    if (prefersReducedMotion) return; // CSS já mostra tudo
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          animateTableRows(entry.target);
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.3 });
+
+    tables.forEach(table => observer.observe(table));
+  }
+
+  function animateTableRows(table) {
+    const rows = table.querySelectorAll('tbody tr');
+    rows.forEach((row, i) => {
+      row.style.opacity = '0';
+      row.style.transform = 'translateX(-20px)';
+      row.style.transition = `opacity 0.4s ease ${i * 80}ms, transform 0.4s ease ${i * 80}ms`;
+      requestAnimationFrame(() => {
+        row.style.opacity = '1';
+        row.style.transform = 'translateX(0)';
+      });
+    });
+  }
+
+  // ============================================================
+  // Hover effects nos cards
+  // ============================================================
+
+  function initCardHover() {
+    if (prefersReducedMotion) return;
+
+    const cards = document.querySelectorAll('.problema-card, .modelo-card, .valor-card, .sql-card');
+    cards.forEach(card => {
+      card.addEventListener('mouseenter', () => {
+        card.style.transition = 'border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease';
+      });
+      card.addEventListener('mouseleave', () => {
+        card.style.transition = 'border-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease';
+      });
     });
   }
 
@@ -376,6 +353,37 @@
   }
 
   // ============================================================
+  // Parallax sutil no hero background
+  // ============================================================
+
+  function initHeroParallax() {
+    if (prefersReducedMotion) return;
+
+    const heroBg = document.querySelector('.hero-bg');
+    if (!heroBg) return;
+
+    let ticking = false;
+    function onScroll() {
+      if (!ticking) {
+        window.requestAnimationFrame(() => {
+          const scrolled = window.scrollY;
+          const hero = document.querySelector('.hero');
+          if (hero) {
+            const heroHeight = hero.offsetHeight;
+            const progress = Math.min(scrolled / heroHeight, 1);
+            heroBg.style.transform = `translateY(${scrolled * 0.15}px) scale(${1 + progress * 0.05})`;
+            heroBg.style.opacity = 1 - progress * 0.3;
+          }
+          ticking = false;
+        });
+        ticking = true;
+      }
+    }
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+  }
+
+  // ============================================================
   // Inicialização
   // ============================================================
 
@@ -383,7 +391,10 @@
     initScrollReveal();
     initKPICounter();
     initKMChart();
+    initIncentivoBars();
+    initCardHover();
     initSmoothScroll();
+    initHeroParallax();
   }
 
   if (document.readyState === 'loading') {
@@ -391,27 +402,5 @@
   } else {
     init();
   }
-
-  // Re-inicializar gráfico em mudança de tema
-  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
-    const canvas = document.getElementById('km-chart');
-    if (canvas) {
-      if (prefersReducedMotion) {
-        // redraw simple
-        const ctx = canvas.getContext('2d');
-        const rect = canvas.getBoundingClientRect();
-        const dpr = window.devicePixelRatio || 1;
-        canvas.width = rect.width * dpr;
-        canvas.height = rect.height * dpr;
-        ctx.scale(dpr, dpr);
-        // redraw chamaria initKMChart mas vamos só redesenhar
-        // Para simplificar, recarrega a página ou chama drawChart
-        // Aqui apenas forçamos redraw
-        initKMChart();
-      } else {
-        initKMChart();
-      }
-    }
-  });
 
 })();
