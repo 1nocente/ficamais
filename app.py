@@ -962,7 +962,7 @@ with aba_valor_rec:
                     df_comp,
                     x="RECALL@10",
                     y="NDCG@10",
-                    text="MÉTODO",
+                    text="Método",
                     color="COBERTURA_TOP10",
                     size="NOVIDADE_MEDIA",
                     title="Recall@10 vs NDCG@10 (tamanho = Novidade, cor = Cobertura Top-10)",
@@ -1095,7 +1095,7 @@ with aba_politicas:
 
             # Decisão
             st.markdown("---")
-            st.error(f"**Decisão Final:** <span class=\"badge badge-rejeitado\">{fase5.get('decisao', '—')}</span>", unsafe_allow_html=True)
+            st.markdown(f"**Decisão Final:** <span class=\"badge badge-rejeitado\">{fase5.get('decisao', '—')}</span>", unsafe_allow_html=True)
 
         # Desenho A/B
         st.markdown("---")
@@ -1183,7 +1183,7 @@ with aba_politicas:
                 limiar_volta_sozinho=0.75,
             )
             segmento_badge = "badge-adotado" if "ofertar" in decisao.acao.lower() else "badge-rejeitado"
-            st.success(f"**Segmento:** <span class=\"badge {segmento_badge}\">{decisao.segmento}</span>", unsafe_allow_html=True)
+            st.markdown(f"**Segmento:** <span class=\"badge {segmento_badge}\">{decisao.segmento}</span>", unsafe_allow_html=True)
             st.write(f"**Ação recomendada:** {decisao.acao}")
             col_d1, col_d2, col_d3 = st.columns(3)
             col_d1.metric("Ganho Esperado", f"R$ {decisao.ganho_esperado:,.2f}")
