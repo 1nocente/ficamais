@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="docs/assets/banner-readme.webp" alt="FicaMais — loop de retorno do cliente" width="100%">
+
 # 🛍️ FicaMais
 
 ### Quem volta, quanto vale e o que oferecer no e-commerce brasileiro
@@ -8,9 +10,13 @@
 
 [![CI](https://github.com/1nocente/ficamais/actions/workflows/testes.yml/badge.svg)](https://github.com/1nocente/ficamais/actions/workflows/testes.yml)
 ![Python](https://img.shields.io/badge/Python-3.11%20%7C%203.13-3776AB?logo=python&logoColor=white)
-![Testes](https://img.shields.io/badge/testes-113%20passando-2EA44F)
+![Testes](https://img.shields.io/badge/testes-114%20passando-2EA44F)
 ![Licença](https://img.shields.io/badge/código-MIT-blue)
 ![Dados](https://img.shields.io/badge/dados-Olist%20CC%20BY--NC--SA%204.0-orange)
+
+### 🌐 [**Landing do projeto**](https://ficamais-site.vercel.app/) &nbsp;·&nbsp; 📊 [**Dashboard interativo**](https://ficamais.streamlit.app/)
+
+<img src="docs/assets/landing-readme.webp" alt="Landing do FicaMais" width="88%">
 
 </div>
 
@@ -39,7 +45,7 @@ Não é só um modelo de churn. Não é só um sistema de recomendação. É a *
 | 🕳️ **Censura explícita** | Cliente sem tempo de observação não vira churn por conveniência |
 | 🏆 **Baseline pode vencer** | Regra de adoção pré-declarada; modelo rejeitado fica registrado, não escondido |
 | 🎲 **Sem uplift inventado** | Sem randomização, efeito de cupom é premissa de cenário, nunca resultado |
-| 🔍 **Reprodutível** | Scripts por fase, artefatos agregados versionados, 113 testes e CI verde |
+| 🔍 **Reprodutível** | Scripts por fase, artefatos agregados versionados, 114 testes e CI verde |
 
 ## 📊 Resultados até aqui
 
@@ -65,6 +71,11 @@ Não é só um modelo de churn. Não é só um sistema de recomendação. É a *
 ![SciPy](https://img.shields.io/badge/SciPy-8CAAE6?style=for-the-badge&logo=scipy&logoColor=white)
 ![DuckDB](https://img.shields.io/badge/DuckDB-FFF000?style=for-the-badge&logo=duckdb&logoColor=black)
 ![Streamlit](https://img.shields.io/badge/Streamlit-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)
+![Plotly](https://img.shields.io/badge/Plotly-3F4F75?style=for-the-badge&logo=plotly&logoColor=white)
+![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white)
+![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white)
+![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
+![Vercel](https://img.shields.io/badge/Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)
 ![pytest](https://img.shields.io/badge/pytest-0A9EDC?style=for-the-badge&logo=pytest&logoColor=white)
 ![Ruff](https://img.shields.io/badge/Ruff-D7FF64?style=for-the-badge&logo=ruff&logoColor=black)
 ![GitHub Actions](https://img.shields.io/badge/GitHub%20Actions-2088FF?style=for-the-badge&logo=githubactions&logoColor=white)
@@ -108,7 +119,8 @@ Dashboard público em português ──────► Fase 6 ✅
 
 ```text
 ficamais/
-├── app.py                  # app Streamlit inicial
+├── app.py                  # dashboard Streamlit (publicado)
+├── site/                   # landing estática (Vercel)
 ├── ficamais/               # pacote Python
 │   ├── coortes.py          # coorte, desfecho e censura
 │   ├── dados.py            # contrato dos arquivos Olist
@@ -124,7 +136,7 @@ ficamais/
 ├── artifacts/              # resultados agregados versionados (sem IDs)
 ├── reports/                # relatório em português de cada fase
 ├── docs/                   # manual, metodologia, dicionário e roadmap
-├── tests/                  # 113 testes automatizados
+├── tests/                  # 114 testes automatizados
 └── data/README.md          # como obter a base sem versioná-la
 ```
 
@@ -160,29 +172,18 @@ Os CSVs ficam em `data/raw/` e **não são versionados** neste repositório.
 - [x] **Fase 6** — dashboard público, relatório e comunicação ✓
 - [x] **Fase 7** — site estático + Streamlit visual (paleta, tipografia, animações) ✅
 
-### 🚀 Deploy do Site (Vercel)
+### 🚀 No ar
 
-O site estático em `site/` é pronto para deploy gratuito no Vercel:
+| Vitrine | URL | Como publica |
+|---|---|---|
+| 🌐 Landing | [ficamais-site.vercel.app](https://ficamais-site.vercel.app/) | Vercel Hobby, diretório raiz `site/`, redeploy a cada push |
+| 📊 Dashboard | [ficamais.streamlit.app](https://ficamais.streamlit.app/) | Streamlit Community Cloud, `app.py` na raiz, redeploy a cada push |
 
-1. **Instale a Vercel CLI** (opcional, ou use web UI):
-   ```bash
-   npm install -g vercel
-   ```
-
-2. **Deploy**:
-   ```bash
-   cd site
-   vercel --confirm
-   ```
-   ou via GitHub: conecte o repositório e configure o diretório `site/` como saída.
-
-3. **Domínio personalizado**: Vercel fornece um domínio `your-project.vercel.app` automaticamente.
-
-O manual completo, com decisões, aceite por fase, artefatos e auditoria, está em [`docs/manual-execucao.md`](docs/manual-execucao.md). Cada fase tem relatório próprio em [`reports/`](reports/).
+Tudo em plano gratuito, sem cartão. O manual completo, com decisões, aceite por fase, artefatos e auditoria, está em [`docs/manual-execucao.md`](docs/manual-execucao.md). Cada fase tem relatório próprio em [`reports/`](reports/).
 
 ## ⚠️ Status honesto
 
-Ainda **não** há modelo final serializado para produção nem dashboard publicado. Os números do app inicial são ilustrativos e estão rotulados como exemplo. Survival/BTYD, produto/vendedor e NLP foram avaliados como condicionais e não executados — a decisão está registrada nos relatórios.
+A landing e o dashboard estão **publicados** e leem apenas artefatos agregados versionados — nenhum dado de cliente individual vai ao ar. Ainda **não** há modelo final serializado para produção: o modelo de recompra de 90 dias foi adotado na validação, mas empacotar artefato versionado + model card é o próximo passo. Survival/BTYD, produto/vendedor e NLP foram avaliados como condicionais e não executados — a decisão está registrada nos relatórios.
 
 ## 📜 Dados e licença
 
