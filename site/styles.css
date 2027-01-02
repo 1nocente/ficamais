@@ -419,10 +419,73 @@ p {
 .hero-bg {
   position: absolute;
   inset: 0;
-  background:
-    radial-gradient(ellipse 60% 40% at 50% -10%, var(--cor-destaque-fraca) 0%, transparent 60%),
-    radial-gradient(ellipse 80% 60% at 100% 100%, rgba(217, 74, 43, 0.04) 0%, transparent 50%);
+  z-index: -1;
+}
+
+.hero-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.18;
+}
+
+/* Overlay escuro para garantir legibilidade do título e KPIs */
+.hero-bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    var(--cor-fundo) 0%,
+    transparent 40%,
+    transparent 60%,
+    var(--cor-fundo) 100%
+  );
   pointer-events: none;
+}
+
+@media (prefers-color-scheme: light) {
+  .hero-image { opacity: 0.12; }
+  .hero-bg::after {
+    background: linear-gradient(
+      180deg,
+      var(--cor-fundo) 0%,
+      transparent 40%,
+      transparent 60%,
+      var(--cor-fundo) 100%
+    );
+  }
+}
+
+/* Imagens de seção (coortes, incentivo) — faixa visual sem competir com conteúdo */
+.section-visual {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 5;
+  margin-bottom: var(--esp-16);
+  border-radius: var(--raio-xl);
+  overflow: hidden;
+  border: 1px solid var(--cor-borda);
+  background: var(--cor-fundo-elevado);
+}
+
+.section-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.22;
+  transition: opacity var(--trans-lenta);
+}
+
+.section-visual:hover .section-image { opacity: 0.28; }
+
+@media (prefers-color-scheme: light) {
+  .section-image { opacity: 0.15; }
+  .section-visual:hover .section-image { opacity: 0.2; }
+}
+
+@media (max-width: 640px) {
+  .section-visual { aspect-ratio: 16 / 6; margin-bottom: var(--esp-10); }
 }
 
 .hero-content {
@@ -433,7 +496,7 @@ p {
   max-width: 900px;
 }
 
-/* Título gigante atrás do conteúdo criando profundidade */
+/* Título limpo e legível por inteiro, sem corte horizontal */
 .hero-title {
   font-size: var(--tam-6xl);
   font-weight: var(--peso-bold);
@@ -443,19 +506,14 @@ p {
   opacity: 0;
   transform: translateY(40px);
   animation: fadeUp var(--trans-entrada) forwards;
-  /* Texto em escala extrema com opacidade reduzida para criar camada */
-  color: color-mix(in srgb, var(--cor-texto-primario) 12%, transparent);
+  color: var(--cor-texto-primario);
   position: relative;
   z-index: 0;
+  text-shadow: 0 4px 32px rgba(217, 74, 43, 0.15);
 }
 
 .hero-title::after {
-  content: "FicaMais";
-  position: absolute;
-  inset: 0;
-  color: var(--cor-texto-primario);
-  z-index: 1;
-  clip-path: inset(0 0 60% 0);
+  display: none;
 }
 
 .hero-subtitle {
@@ -680,17 +738,25 @@ p {
   box-shadow: var(--sombra-md);
 }
 
-.modelo-badge {
-  position: absolute;
-  top: -12px;
-  right: var(--esp-5);
+.modelo-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--esp-4);
+  margin-bottom: var(--esp-5);
+  flex-wrap: wrap;
 }
 
 .modelo-card h4 {
   font-size: var(--tam-lg);
-  margin-bottom: var(--esp-5);
-  padding-right: 120px;
   font-weight: var(--peso-bold);
+  flex: 1;
+  min-width: 0;
+}
+
+.modelo-badge {
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
 .modelo-metricas {
@@ -837,6 +903,7 @@ p {
   padding: var(--esp-3) var(--esp-5);
   border-top: 1px solid var(--cor-borda);
   color: var(--cor-texto-primario);
+  white-space: nowrap;
 }
 
 .incentivo-table tbody tr:last-child td { border-bottom: none; }
@@ -844,7 +911,7 @@ p {
 .incentivo-table tbody tr:hover { background: var(--cor-fundo-hover); }
 
 .incentivo-table td:first-child { font-weight: var(--peso-medium); max-width: 200px; }
-.incentivo-table td:not(:first-child) { font-family: var(--fonte-mono); font-variant-numeric: tabular-nums; text-align: right; }
+.incentivo-table td:not(:first-child) { font-family: var(--fonte-mono); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
 
 /* Barras divergentes negativas para lucro negativo */
 .incentivo-table td:nth-child(4) { color: var(--cor-badge-rejeitado); }
@@ -915,12 +982,23 @@ p {
   background: var(--cor-fundo);
 }
 
+.sql-metrica {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-1);
+  min-height: 72px;
+}
+
 .sql-metricas dt {
   font-size: var(--tam-xs);
   color: var(--cor-texto-muted);
   text-transform: uppercase;
   letter-spacing: 0.05em;
   font-weight: var(--peso-medium);
+  line-height: var(--leading-snug);
+  min-height: 3.2em; /* ~2 linhas para alinhar rótulos longos */
+  display: flex;
+  align-items: flex-end;
 }
 
 .sql-metricas dd {
@@ -928,7 +1006,9 @@ p {
   font-size: var(--tam-xl);
   font-weight: var(--peso-bold);
   color: var(--cor-texto-primario);
-  margin-top: var(--esp-1);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* ============================================================
@@ -999,6 +1079,11 @@ p {
   }
 
   .sql-metricas { grid-template-columns: 1fr; gap: var(--esp-3); }
+  .sql-metrica { min-height: 56px; }
+
+  .incentivo-table { font-size: var(--tam-xs); }
+  .incentivo-table th,
+  .incentivo-table td { padding: var(--esp-2) var(--esp-3); }
 
   .nav-list { display: none; } /* Simplificado para mobile - pode adicionar menu hamburger se necessário */
 }
@@ -1008,6 +1093,15 @@ p {
     --tam-6xl: 7.5rem;  /* 120px */
     --esp-32: 4rem;
   }
+}
+
+/* Garantir que nada estoure a tela em mobile */
+@media (max-width: 640px) {
+  body, html { overflow-x: hidden; }
+  .container { padding: 0 var(--esp-4); }
+  .sql-card-title { font-size: var(--tam-base); }
+  .modelo-header { flex-direction: column; align-items: flex-start; gap: var(--esp-2); }
+  .modelo-card h4 { font-size: var(--tam-base); }
 }
 /* Secao SQL: resultado primeiro, consulta sob demanda */
 .sql-card-desc {

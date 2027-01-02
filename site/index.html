@@ -32,7 +32,12 @@
   <main role="main">
     <!-- Hero -->
     <section class="hero" aria-labelledby="hero-title">
-      <div class="hero-bg" aria-hidden="true"></div>
+      <div class="hero-bg" aria-hidden="true">
+        <picture>
+          <source type="image/webp" srcset="assets/hero-retorno.webp">
+          <img src="assets/hero-retorno.webp" alt="Loop de pontos luminosos representando clientes retornando" class="hero-image" aria-hidden="true">
+        </picture>
+      </div>
       <div class="container hero-content">
         <h1 id="hero-title" class="hero-title">FicaMais</h1>
         <p class="hero-subtitle">Ciência de Dados para retenção e valor no e-commerce brasileiro</p>
@@ -89,6 +94,12 @@
           <h2 id="recompra-title" class="section-title">Recompra</h2>
           <p class="section-subtitle">Probabilidade calibrada em 90 e 180 dias — Kaplan-Meier e modelo logístico</p>
         </header>
+        <div class="section-visual" aria-hidden="true">
+          <picture>
+            <source type="image/webp" srcset="assets/coortes.webp">
+            <img src="assets/coortes.webp" alt="Grade de pontos com poucos acesos subindo, representando coortes de recompra" class="section-image" loading="lazy">
+          </picture>
+        </div>
         <div class="recompra-grid">
           <div class="recompra-km">
             <h3 class="recompra-subtitle">Curva Kaplan-Meier</h3>
@@ -105,8 +116,10 @@
           <div class="recompra-modelos">
             <h3 class="recompra-subtitle">Modelo vs Baseline</h3>
             <div class="modelo-card modelo-adotado" data-horizonte="90d">
-              <div class="modelo-badge">Adotado</div>
-              <h4>90 dias — Logística (C=0,01)</h4>
+              <div class="modelo-header">
+                <h4>90 dias — Logística (C=0,01)</h4>
+                <span class="modelo-badge badge-adotado">Adotado</span>
+              </div>
               <dl class="modelo-metricas">
                 <div class="sql-metrica"><dt>PR-AUC / prevalência</dt><dd>1,95×</dd></div>
                 <div class="sql-metrica"><dt>Baseline frequência</dt><dd>1,01×</dd></div>
@@ -115,8 +128,10 @@
               </dl>
             </div>
             <div class="modelo-card modelo-rejeitado" data-horizonte="180d">
-              <div class="modelo-badge rejeitado">Baseline venceu</div>
-              <h4>180 dias — Logística (C=0,01)</h4>
+              <div class="modelo-header">
+                <h4>180 dias — Logística (C=0,01)</h4>
+                <span class="modelo-badge badge-neutro">Baseline venceu</span>
+              </div>
               <dl class="modelo-metricas">
                 <div class="sql-metrica"><dt>PR-AUC / prevalência</dt><dd>1,89×</dd></div>
                 <div class="sql-metrica"><dt>Baseline RFM</dt><dd>1,30×</dd></div>
@@ -141,7 +156,7 @@
           <article class="valor-card">
             <h3 class="valor-card-title">Valor futuro esperado</h3>
             <p class="valor-card-text">Modelo em duas partes — probabilidade de recompra × ticket com shrinkage × pedidos esperados — avaliado em 90 e 180 dias. O baseline venceu nos dois horizontes pela regra pré-declarada, então nenhum modelo de valor foi adotado.</p>
-            <span class="valor-status adotado">Baseline venceu</span>
+            <span class="valor-status badge-neutro">Baseline venceu</span>
           </article>
           <article class="valor-card">
             <h3 class="valor-card-title">Recomendação de categoria (180 dias)</h3>
@@ -153,7 +168,7 @@
               <div class="sql-metrica"><dt>Cobertura top-10</dt><dd>100%</dd></div>
             </dl>
             <p class="valor-nota">Baseline de repetir categorias já compradas supera fatoração SVD. Candidato rejeitado por bootstrap (NDCG Δ = -0,16, IC95 totalmente negativo).</p>
-            <span class="valor-status adotado">Baseline adotado</span>
+            <span class="valor-status badge-adotado">Baseline adotado</span>
           </article>
         </div>
       </div>
@@ -166,6 +181,12 @@
           <h2 id="incentivo-title" class="section-title">Política de incentivo</h2>
           <p class="section-subtitle">Simulação sob premissas — nenhuma política aprovada sem teste A/B</p>
         </header>
+        <div class="section-visual" aria-hidden="true">
+          <picture>
+            <source type="image/webp" srcset="assets/incentivo.webp">
+            <img src="assets/incentivo.webp" alt="Dois caminhos divergindo e uma balança, representando decisões de incentivo e trade-offs" class="section-image" loading="lazy">
+          </picture>
+        </div>
         <div class="incentivo-grid">
           <div class="incentivo-cenarios">
             <h3 class="incentivo-subtitle">Cenário central (margem 20%, cupom R$ 20, uplift assumido 25%)</h3>
